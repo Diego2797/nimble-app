@@ -2758,7 +2758,7 @@ Gained at Level 2. Recharges on a Safe Rest.
 
 ### Level 1
 - **Hex.** Reach 4, Action: 1d4+LVL damage, OR apply an Affliction on hit instead. On crit: do both.
-- **Afflictions.** You know the **Withered** and **Frenzied** Afflictions.
+- **Afflictions.** You start knowing 2 Afflictions — **Withered** and **Frenzied** by default. Use Bubble, Bubble! during a Safe Rest to swap them (the PDF doesn't carve the L1 pair out of "different Hexbinder options").
 
 ### Level 2
 - **Mana and Tier 1 Spells.** You unlock tier 1 Hexbinder spells and a mana pool to cast them. Your max mana pool is always equal to WIL+LVL and recharges on a Safe Rest.

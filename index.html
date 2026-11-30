@@ -2558,7 +2558,7 @@ h1, h2, h3, h4 {
 
 <input type="file" id="imageUpload" class="hidden-input" accept="image/*">
 
-<script src="gamedata.js?v=v0.9-sm0.2-tc0.2-sh0.2-st2.0.3v01-zp2.0.3v01-bk0.2-cm0.2-hn0.2-mg0.2-os0.2-hx1.0-bb"></script>
+<script src="gamedata.js?v=v0.9-sm0.2-tc0.2-sh0.2-st2.0.3v01-zp2.0.3v01-bk0.2-cm0.2-hn0.2-mg0.2-os0.2-hx1.0-bb-splitafflict"></script>
 <script src="gmdata.js"></script>
 <script>
 /* =============================================================
@@ -2808,14 +2808,12 @@ const app = {
       this.state.characters = [];
     }
     // Migrate Hexbinders: L1 "known" Afflictions (Withered + Frenzied) count as
-    // initial picks for Bubble, Bubble!, so backfill them if missing.
+    // initial picks for Bubble, Bubble!, so backfill chosenAbilities + abilities
+    // if missing, and replace the old static L1 "Afflictions" description so it
+    // doesn't go stale after a swap.
     (this.state.characters || []).forEach(c => {
       if (c.className !== 'Hexbinder') return;
-      if (!c.chosenAbilities) c.chosenAbilities = {};
-      if (!Array.isArray(c.chosenAbilities.afflictions)) c.chosenAbilities.afflictions = [];
-      ['Withered', 'Frenzied'].forEach(n => {
-        if (!c.chosenAbilities.afflictions.includes(n)) c.chosenAbilities.afflictions.unshift(n);
-      });
+      this._hexbinderMigrate(c);
     });
     try {
       const data = localStorage.getItem(CAMPAIGNS_KEY);
@@ -2851,6 +2849,35 @@ const app = {
       this.state.joinedSessionId = localStorage.getItem(JOINED_SESSION_KEY) || null;
     } catch (e) {
       this.state.joinedSessionId = null;
+    }
+  },
+
+  // Shared Hexbinder backfill. Safe to call multiple times.
+  //  - Ensures chosenAbilities.afflictions exists (seeds Withered + Frenzied only when empty).
+  //  - Ensures each chosen affliction appears as its own entry in abilities[], so the
+  //    retrain-swap code can find it by name during Bubble, Bubble!.
+  //  - Replaces the legacy static L1 "Afflictions" description ("You know the Withered
+  //    and Frenzied Afflictions") with wording that stays true after a swap.
+  _hexbinderMigrate(c) {
+    if (!c || c.className !== 'Hexbinder') return;
+    if (!c.chosenAbilities) c.chosenAbilities = {};
+    if (!Array.isArray(c.chosenAbilities.afflictions)) c.chosenAbilities.afflictions = [];
+    if (!Array.isArray(c.abilities)) c.abilities = [];
+    if (c.chosenAbilities.afflictions.length === 0) {
+      c.chosenAbilities.afflictions = ['Withered', 'Frenzied'];
+    }
+    const classData = (this.getData().classes || []).find(cls => cls.name === 'Hexbinder');
+    const pool = classData?.afflictions || [];
+    c.chosenAbilities.afflictions.forEach(n => {
+      const ab = pool.find(a => a.name === n);
+      if (ab && !c.abilities.find(a => a.name === n)) {
+        c.abilities.push({ name: ab.name, description: ab.description || '' });
+      }
+    });
+    const legacyRe = /You know the Withered and Frenzied Afflictions/i;
+    const afflFeat = c.abilities.find(a => a.name === 'Afflictions');
+    if (afflFeat && legacyRe.test(afflFeat.description || '')) {
+      afflFeat.description = 'You start knowing 2 Afflictions (Withered and Frenzied by default). Use Bubble, Bubble! during a Safe Rest to swap them.';
     }
   },
 
@@ -6258,20 +6285,12 @@ const app = {
     const classData = (data.classes || []).find(c => c.name === ch.className);
     if (!classData?.retrainFeature) { this.toast('This class cannot retrain.'); return; }
 
-    // Hexbinder migration (defensive, in case the load-time backfill didn't
-    // run on this device): the L1 "known" Withered + Frenzied Afflictions
-    // count as initial picks and must show in the Bubble, Bubble! modal.
+    // Defensive Hexbinder backfill in case the load-time or cloud-adopt path
+    // didn't run on this device.
     if (ch.className === 'Hexbinder') {
-      if (!ch.chosenAbilities) ch.chosenAbilities = {};
-      if (!Array.isArray(ch.chosenAbilities.afflictions)) ch.chosenAbilities.afflictions = [];
-      let changed = false;
-      ['Withered', 'Frenzied'].forEach(n => {
-        if (!ch.chosenAbilities.afflictions.includes(n)) {
-          ch.chosenAbilities.afflictions.unshift(n);
-          changed = true;
-        }
-      });
-      if (changed) this.save();
+      const before = JSON.stringify({ a: ch.abilities, c: ch.chosenAbilities });
+      this._hexbinderMigrate(ch);
+      if (before !== JSON.stringify({ a: ch.abilities, c: ch.chosenAbilities })) this.save();
     }
 
     const retrainArrays = classData.retrainArrays || [];
@@ -11584,9 +11603,18 @@ const app = {
     // Initialize chosenAbilities with class-specific auto-granted picks that the
     // retrain flow treats as swappable (e.g., Hexbinder L1 gives Withered +
     // Frenzied Afflictions — RAW doesn't exclude them from Bubble, Bubble!).
+    // The picks also need matching ability entries in abilities[] so the
+    // retrain-swap logic can find and remove them by name.
     const chosenAbilities = {};
     if (cr.className === 'Hexbinder') {
       chosenAbilities.afflictions = ['Withered', 'Frenzied'];
+      const pool = classData?.afflictions || [];
+      ['Withered', 'Frenzied'].forEach(n => {
+        const ab = pool.find(a => a.name === n);
+        if (ab && !abilities.find(a => a.name === n)) {
+          abilities.push({ name: ab.name, description: ab.description || '' });
+        }
+      });
     }
 
     const character = {
@@ -11781,14 +11809,7 @@ const app = {
     try {
       // Same Hexbinder migration as in load() — a char synced from an older
       // device won't have the initial Withered + Frenzied picks.
-      (remoteChars || []).forEach(c => {
-        if (c.className !== 'Hexbinder') return;
-        if (!c.chosenAbilities) c.chosenAbilities = {};
-        if (!Array.isArray(c.chosenAbilities.afflictions)) c.chosenAbilities.afflictions = [];
-        ['Withered', 'Frenzied'].forEach(n => {
-          if (!c.chosenAbilities.afflictions.includes(n)) c.chosenAbilities.afflictions.unshift(n);
-        });
-      });
+      (remoteChars || []).forEach(c => this._hexbinderMigrate(c));
       this.state.characters = remoteChars;
       // If the currently selected char was deleted remotely, deselect
       if (this.state.selectedCharacterId && !remoteChars.find(c => c.id === this.state.selectedCharacterId)) {

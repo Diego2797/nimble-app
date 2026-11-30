@@ -1751,7 +1751,7 @@ window.GAME_DATA = {
       levels: {
         1: [
           { name: "Hex", description: "Reach 4, Action: 1d4+LVL damage, OR apply an Affliction on hit instead. On crit: do both." },
-          { name: "Afflictions", description: "You know the Withered and Frenzied Afflictions." }
+          { name: "Afflictions", description: "You start knowing 2 Afflictions (Withered and Frenzied by default). Use Bubble, Bubble! during a Safe Rest to swap them." }
         ],
         2: [
           { name: "Mana and Tier 1 Spells", description: "You unlock tier 1 Hexbinder spells and a mana pool to cast them. Your max mana pool is always equal to WIL+LVL and recharges on a Safe Rest." },
