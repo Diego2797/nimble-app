@@ -2807,6 +2807,16 @@ const app = {
       console.warn('Load failed:', e);
       this.state.characters = [];
     }
+    // Migrate Hexbinders: L1 "known" Afflictions (Withered + Frenzied) count as
+    // initial picks for Bubble, Bubble!, so backfill them if missing.
+    (this.state.characters || []).forEach(c => {
+      if (c.className !== 'Hexbinder') return;
+      if (!c.chosenAbilities) c.chosenAbilities = {};
+      if (!Array.isArray(c.chosenAbilities.afflictions)) c.chosenAbilities.afflictions = [];
+      ['Withered', 'Frenzied'].forEach(n => {
+        if (!c.chosenAbilities.afflictions.includes(n)) c.chosenAbilities.afflictions.unshift(n);
+      });
+    });
     try {
       const data = localStorage.getItem(CAMPAIGNS_KEY);
       if (data) this.state.campaigns = JSON.parse(data);
@@ -11555,6 +11565,14 @@ const app = {
     const charInitiative = (sa.DEX || 0) + (bgBonuses.initiative || 0);
     const hitDiceMaxMod = bgBonuses.hitDiceMaxMod || 0;
 
+    // Initialize chosenAbilities with class-specific auto-granted picks that the
+    // retrain flow treats as swappable (e.g., Hexbinder L1 gives Withered +
+    // Frenzied Afflictions — RAW doesn't exclude them from Bubble, Bubble!).
+    const chosenAbilities = {};
+    if (cr.className === 'Hexbinder') {
+      chosenAbilities.afflictions = ['Withered', 'Frenzied'];
+    }
+
     const character = {
       id: Date.now().toString(36) + Math.random().toString(36).substr(2, 5),
       name: cr.name.trim(),
@@ -11589,6 +11607,7 @@ const app = {
       homebrew: [],
       notes: '',
       languages,
+      chosenAbilities,
     };
 
     this.state.characters.push(character);
@@ -11744,6 +11763,16 @@ const app = {
   _adoptFromCloud(remoteChars, remoteCampaigns, remoteCombat) {
     this._applyingCloud = true;
     try {
+      // Same Hexbinder migration as in load() — a char synced from an older
+      // device won't have the initial Withered + Frenzied picks.
+      (remoteChars || []).forEach(c => {
+        if (c.className !== 'Hexbinder') return;
+        if (!c.chosenAbilities) c.chosenAbilities = {};
+        if (!Array.isArray(c.chosenAbilities.afflictions)) c.chosenAbilities.afflictions = [];
+        ['Withered', 'Frenzied'].forEach(n => {
+          if (!c.chosenAbilities.afflictions.includes(n)) c.chosenAbilities.afflictions.unshift(n);
+        });
+      });
       this.state.characters = remoteChars;
       // If the currently selected char was deleted remotely, deselect
       if (this.state.selectedCharacterId && !remoteChars.find(c => c.id === this.state.selectedCharacterId)) {
