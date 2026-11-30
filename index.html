@@ -6717,12 +6717,13 @@ const app = {
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
-        // Resize while preserving the full image aspect ratio (max 800px on
-        // the longest side) so the expanded view still looks good. Old saves
-        // (square 200x200) will still display, just smaller when expanded.
+        // Resize while preserving the full image aspect ratio (max 1200px on
+        // the longest side) so the lightbox view looks sharp on retina / desktop
+        // without bloating the Firestore doc too much. Old low-res saves still
+        // display, just softer when expanded.
         const img = new Image();
         img.onload = () => {
-          const MAX = 800;
+          const MAX = 1200;
           const scale = Math.min(1, MAX / Math.max(img.width, img.height));
           const w = Math.round(img.width * scale);
           const h = Math.round(img.height * scale);
@@ -6730,8 +6731,10 @@ const app = {
           canvas.width = w;
           canvas.height = h;
           const ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
           ctx.drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
           app.updateChar({ image: dataUrl });
           app.render();
         };
@@ -11310,16 +11313,24 @@ const app = {
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
+        // Preserve full aspect ratio at a sheet-quality size (max 1200px on
+        // the longest side at JPEG 0.85) so the character picture looks sharp
+        // in the sheet lightbox. The round creation-step preview is a CSS
+        // crop, no need to pre-crop here.
         const img = new Image();
         img.onload = () => {
+          const MAX = 1200;
+          const scale = Math.min(1, MAX / Math.max(img.width, img.height));
+          const w = Math.round(img.width * scale);
+          const h = Math.round(img.height * scale);
           const canvas = document.createElement('canvas');
-          const size = 200;
-          canvas.width = size;
-          canvas.height = size;
+          canvas.width = w;
+          canvas.height = h;
           const ctx = canvas.getContext('2d');
-          const min = Math.min(img.width, img.height);
-          ctx.drawImage(img, (img.width - min) / 2, (img.height - min) / 2, min, min, 0, 0, size, size);
-          app.state.creation.image = canvas.toDataURL('image/jpeg', 0.7);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, w, h);
+          app.state.creation.image = canvas.toDataURL('image/jpeg', 0.85);
           app.render();
         };
         img.src = ev.target.result;
