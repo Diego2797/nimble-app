@@ -6258,6 +6258,22 @@ const app = {
     const classData = (data.classes || []).find(c => c.name === ch.className);
     if (!classData?.retrainFeature) { this.toast('This class cannot retrain.'); return; }
 
+    // Hexbinder migration (defensive, in case the load-time backfill didn't
+    // run on this device): the L1 "known" Withered + Frenzied Afflictions
+    // count as initial picks and must show in the Bubble, Bubble! modal.
+    if (ch.className === 'Hexbinder') {
+      if (!ch.chosenAbilities) ch.chosenAbilities = {};
+      if (!Array.isArray(ch.chosenAbilities.afflictions)) ch.chosenAbilities.afflictions = [];
+      let changed = false;
+      ['Withered', 'Frenzied'].forEach(n => {
+        if (!ch.chosenAbilities.afflictions.includes(n)) {
+          ch.chosenAbilities.afflictions.unshift(n);
+          changed = true;
+        }
+      });
+      if (changed) this.save();
+    }
+
     const retrainArrays = classData.retrainArrays || [];
     const groups = retrainArrays.map(key => ({
       key,                                        // e.g., "lesserInvocations"
