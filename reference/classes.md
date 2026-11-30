@@ -2706,19 +2706,23 @@ Additional Bursts of Speed are gained from:
 
 # HEXBINDER
 
-*Source: Nimble 5E - Hexbinder.pdf*
+*Source: Nimble 5E - Hexbinder.pdf (Nimble Co. 2025)*
+
+> "Plagued by a cough, my lovely? A festering wound? A stain on your spirit? Sip this down, you'll feel right as rain by morning–don't mind the taste, it's meant to be bitter!"
+>
+> Mistress of brews and bonds. Holds sway over affliction and disease. Mends allies or festers enemies with equal mastery.
 
 ## Core Info
 
 | Attribute | Value |
 |---|---|
 | **Key Stats** | WIL, INT |
-| **Hit Die** | 1d6 |
-| **Starting HP** | 10 |
-| **Saves** | WIL+, INT- |
+| **Hit Die** | 1d8 |
+| **Starting HP** | 13 |
+| **Saves** | WIL+, DEX- |
 | **Armor Proficiencies** | Cloth |
 | **Weapon Proficiencies** | Blades, Wands |
-| **Starting Gear** | Adventurer's Garb, Ritual Dagger, Hexing Focus, Candles (6) |
+| **Starting Gear** | Adventurer's Garb, Dagger, Portable Cauldron (bucket) |
 
 ## Mana / Resource System
 
@@ -2726,13 +2730,19 @@ Additional Bursts of Speed are gained from:
 
 Gained at Level 2. Recharges on a Safe Rest.
 
-**Diminution** - A unique Hexbinder mechanic. When you apply an Affliction to a target that already has one of your Afflictions, you may choose to Diminish the existing one instead of removing it. The Diminished Affliction's effect is permanently halved (round down) but both Afflictions now apply.
+**Diminution.** Reduce the mana cost of spells by 1 for each condition chosen:
+- **Humble.** The Range/Reach of the spell is halved.
+- **Weak.** Roll with disadvantage (or enemies save with advantage).
+- **Slow.** Spend 1 additional action.
+
+*You can't diminish an effect a spell does not have (e.g., Humble on a spell with no Range/Reach).*
+
+**Bubble, Bubble!** (Retrain) You may choose different Hexbinder options whenever you brew at your cauldron during a Safe Rest.
 
 ## Spell School Access
 
-- **Level 1:** Necrotic cantrips.
-- **Level 2:** Tier 1 Necrotic spells.
-- Additional schools may be gained through subclass.
+- **Level 2:** Tier 1 Hexbinder spells (their own pool, not shared with other casters).
+- **Mystic Marks** can grant conditional access to other schools (e.g., **Coven** lets you cast tiered spells from a school a close ally knows).
 
 ### Spell Tier Progression
 
@@ -2743,147 +2753,165 @@ Gained at Level 2. Recharges on a Safe Rest.
 | 6 | Tier 3 |
 | 8 | Tier 4 |
 | 10 | Tier 5 |
-| 12 | Tier 6 |
-| 14 | Tier 7 |
-| 16 | Tier 8 |
-| 18 | Tier 9 |
 
 ## Level Features (1-20)
 
 ### Level 1
-- **Hexcraft.** You know Necrotic cantrips. You learn 2 Afflictions and 1 Mystic Mark.
-- **Afflict.** Action: Range 6. Apply an Affliction you know to a target. The target may make a WIL save (DC 10+WIL) to resist. Afflictions last until the target takes a Safe Rest, you dismiss them, or you apply a different Affliction to the same target (replacing the old one, unless you Diminish -- see Diminution).
-- **Mystic Mark.** (1/turn) Free action: Apply a Mystic Mark you know to a creature you can see within 6 spaces. Marks last 1 round.
+- **Hex.** Reach 4, Action: 1d4+LVL damage, OR apply an Affliction on hit instead. On crit: do both.
+- **Afflictions.** You know the **Withered** and **Frenzied** Afflictions.
 
 ### Level 2
-- **Mana and Unlock Tier 1 Spells.** Gain a mana pool equal to WIL + LVL. Unlock tier 1 Necrotic spells. Recharges on a Safe Rest.
-- **Curse Weaver.** Whenever a creature with one of your Afflictions takes damage, it takes +WIL additional necrotic damage (1/turn per creature).
+- **Mana and Tier 1 Spells.** You unlock tier 1 Hexbinder spells and a mana pool to cast them. Your max mana pool is always equal to WIL+LVL and recharges on a Safe Rest.
+- **Diminution.** Reduce the mana cost of spells by 1 for each condition chosen: Humble, Weak, Slow (see Mana / Resource System above).
 
 ### Level 3
-- **Subclass.** Choose a Hexbinder subclass.
-- **Affliction (2).** Learn a 3rd Affliction.
-- **Mystic Mark (2).** Learn a 2nd Mystic Mark.
+- **Hexbinder Subclass.** Choose a Hexbinder subclass: **Coven of the Hex** or **Coven of the Hunt**.
+- **Consult the BONES.** (1/Safe Rest) Spend 10 minutes performing a ceremony to obtain information not otherwise available to you on a successful Insight check, roll with disadvantage.
+- **Afflictions (3).** Choose a 3rd Affliction.
 
 ### Level 4
-- **Tier 2 Spells.** You may now cast tier 2 spells and upcast spells at tier 2.
-- **Key Stat Increase.** +1 WIL or INT.
-- **Diminution.** When you apply an Affliction to a target that already has one of your Afflictions, you may choose to Diminish the existing one instead of removing it. The Diminished Affliction's effect is permanently halved (round down) but both now apply.
+- **Mystic Mark.** Choose 1 Mystic Mark.
+- **+Key Stat.** +1 INT or WIL.
+- **Tier 2 Spells.** You may now cast tier 2 Hexbinder spells.
 
 ### Level 5
-- **Upgraded Cantrips.** Your cantrips grow stronger.
-- **Secondary Stat Increase.** +1 STR or DEX.
-- **Affliction (3).** Learn a 4th Affliction.
+- **Soothsayer.** Before combat begins, roll a Futuresight Die (1d6). Expend this die to add or subtract this result from any die rolled against a creature within Reach 4 rolls during this encounter.
+- **Blightwielder's Touch.** Roll Hex with advantage while at Reach 1.
+- **+Secondary Stat.** +1 STR or DEX.
 
 ### Level 6
-- **Tier 3 Spells.** You may now cast tier 3 spells and upcast spells at tier 3.
-- **Mystic Mark (3).** Learn a 3rd Mystic Mark.
+- **Mystic Mark (2).** Choose a 2nd Mystic Mark.
+- **Tier 3 Spells.** You may now cast tier 3 Hexbinder spells.
 
 ### Level 7
 - **Subclass.** Gain your Hexbinder subclass feature.
+- **Afflictions (4).** Choose a 4th Affliction.
 
 ### Level 8
-- **Tier 4 Spells.** You may now cast tier 4 spells and upcast spells at tier 4.
-- **Key Stat Increase.** +1 WIL or INT.
-- **Affliction (4).** Learn a 5th Affliction.
+- **Tier 4 Spells.** You may now cast tier 4 Hexbinder spells.
+- **+Key Stat.** +1 INT or WIL.
 
 ### Level 9
-- **Secondary Stat Increase.** +1 STR or DEX.
-- **Mystic Mark (4).** Learn a 4th Mystic Mark.
+- **Mystic Mark (3).** Choose a 3rd Mystic Mark.
+- **+Secondary Stat.** +1 STR or DEX.
 
 ### Level 10
-- **Tier 5 Spells.** You may now cast tier 5 spells and upcast spells at tier 5.
-- **Upgraded Cantrips.** Your cantrips grow stronger.
+- **Soothsayer (2).** Roll 2 Futuresight Dice instead, they have Reach 8.
+- **Tier 5 Spells.** You may now cast tier 5 Hexbinder spells.
 
 ### Level 11
 - **Subclass.** Gain your Hexbinder subclass feature.
 
 ### Level 12
-- **Tier 6 Spells.** You may now cast tier 6 spells and upcast spells at tier 6.
-- **Key Stat Increase.** +1 WIL or INT.
-- **Affliction (5).** Learn a 6th Affliction.
+- **Mystic Mark (4).** Choose a 4th Mystic Mark.
+- **+Key Stat.** +1 INT or WIL.
+- **Afflictions (5).** Choose a 5th Affliction.
 
 ### Level 13
-- **Secondary Stat Increase.** +1 STR or DEX.
+- **Misery Maker.** Increase the max number of Afflictions you can apply by 1.
+- **+Secondary Stat.** +1 STR or DEX.
 
 ### Level 14
-- **Tier 7 Spells.** You may now cast tier 7 spells and upcast spells at tier 7.
-- **Mystic Mark (5).** Learn a 5th Mystic Mark.
+- **Soothsayer (3).** Roll your Futuresight Dice with advantage.
 
 ### Level 15
 - **Subclass.** Gain your Hexbinder subclass feature.
-- **Upgraded Cantrips.** Your cantrips grow stronger.
 
 ### Level 16
-- **Tier 8 Spells.** You may now cast tier 8 spells and upcast spells at tier 8.
-- **Key Stat Increase.** +1 WIL or INT.
+- **Mystic Mark (5).** Choose a 5th Mystic Mark.
+- **+Key Stat.** +1 INT or WIL.
 
 ### Level 17
-- **Secondary Stat Increase.** +1 STR or DEX.
-- **Affliction (6).** Learn a 7th Affliction.
+- **Soothsayer (4).** Increase your Futuresight Dice to 1d8.
+- **+Secondary Stat.** +1 STR or DEX.
 
 ### Level 18
-- **Tier 9 Spells.** You may now cast tier 9 spells and upcast spells at tier 9.
+- **Doombringer.** You may spend 1 mana to ignore the encounter limit on DOOM.
 
 ### Level 19
-- **Epic Boon.** Choose an Epic Boon.
+- **Epic Boon.** Choose an Epic Boon (see pg. 23 of the GM's Guide).
 
 ### Level 20
-- **Grand Hexbinder.** +1 to any 2 of your stats. Your Afflictions can no longer be saved against. You may have up to 3 un-Diminished Afflictions on a single target.
+- **Sage of Banes.** Increase any 2 stats by 1. Hex and Misery apply 1 additional Affliction.
 
 ## Afflictions
 
-- **Hex of Weakness.** The target deals -WIL damage on all attacks (minimum 1).
-- **Hex of Frailty.** The target's armor is reduced by WIL (minimum 0).
-- **Hex of Lethargy.** The target's speed is reduced by WIL (minimum 1).
-- **Hex of Misfortune.** The target has disadvantage on their next save.
-- **Hex of Agony.** At the start of the target's turn, they take WIL necrotic damage (ignoring armor).
-- **Hex of Binding.** The target cannot move more than 6 spaces away from the point where they were Afflicted.
-- **Hex of Vulnerability.** The target has vulnerability to the next damage type they take (they take double damage from it).
-- **Hex of Silence.** The target cannot cast spells or use abilities that require verbal components.
-- **Hex of Dread.** The target is Frightened of you.
-- **Hex of Rot.** The target cannot be healed. Healing effects deal necrotic damage instead.
+> You may apply a max of INT different Afflictions to 1 creature at a time. Afflictions last for as long as you maintain Concentration (DC 10 STR save when crit).
+
+- **Brittle.** Target suffers 1 damage for each space it moves (or is moved). Level 10: 2 damage/space.
+- **Dimmed.** Target has disadvantage 2 when attacking beyond Range/Reach 1.
+- **Doomed.** (1/encounter) Maximize the next roll against target.
+- **Enfeebled.** Target falls Prone at the end of each of your turns.
+- **Frenzied.** Target's first attack each round MUST be against the nearest random creature (acts first amongst monsters).
+- **Pestilent.** On death of target: creatures within Reach 2 of it suffer LVL damage (ignoring armor).
+- **Sundered.** Target's armor reduced 1 step.
+- **Withered.** Target's first attack against a friendly creature each round is made with disadvantage.
 
 ## Mystic Marks
 
-- **Mark of Pain.** The next time the marked creature takes damage this round, it takes +INT additional damage.
-- **Mark of Pursuit.** You may move up to 3 spaces toward the marked creature for free.
-- **Mark of Revelation.** The marked creature cannot be Hidden or Invisible and cannot benefit from cover.
-- **Mark of Warding.** The next attack the marked creature makes this round has disadvantage.
-- **Mark of Disruption.** If the marked creature casts a spell this round, they must make a Concentration check or lose the spell.
-- **Mark of Feedback.** The next time the marked creature deals damage this round, they take half that damage themselves (necrotic, ignoring armor).
-- **Mark of Transference.** If the marked creature takes damage this round, you heal HP equal to your WIL.
+- **Bramble Mark.** Action: Touch an ally and grant them an aura of mystical thorns (max 1 ally at a time). Attackers take damage equal to their armor whenever they Defend. The thorns last for WIL attacks or 1 min.
+- **Broom Flight.** Spend 1 mana to gain flying for 1 hour (or until you fall). When crit while flying you fall, landing Prone.
+- **Coven.** Choose 1 spell school a close ally knows, you can cast tiered spells from that school (*Healer of the Old Ways:* non-Hexbinder healing spells cannot be Diminished).
+- **Mark of Protection.** Creatures you heal can ignore 1 negative condition they would receive within the next minute.
+- **Pact of Enmity.** The next time you would apply an Affliction, instead bind yourself to a creature with a pact of mutual destruction. Both of you deal MAX damage to each other (instead of rolling dice).
+- **Sigil of Journey.** Action: you or another willing creature you touch exchange places with an Afflicted creature up to 1 size larger you can see within Reach 8.
+- **Sigil of Root.** (1/encounter) Your Enfeebled affliction also Restrains for 1 round.
+- **Word of Decay.** Whenever you use a Futuresight Die against an Afflicted target, take the max value. Whenever your Afflicted target dies, regain 1 spent Futuresight Die.
 
 ## Subclasses
 
-### Circle of Thorns
+### Coven of the Hex
+
+Complexity: Medium
+> Affliction-focused witchcraft — spread your curses through a battlefield with unmatched spite.
 
 **Level 3:**
-- **Thorn Binding.** Whenever you Afflict a target, thorny vines erupt around them. They take 1d4 piercing damage whenever they move.
-- **Nature's Spite.** You learn cantrips from the Wind school.
+- **Haunted.** When an Afflicted creature dies, apply all of their Afflictions to another enemy within Reach 8 of them.
 
 **Level 7:**
-- **Deepening Roots.** Your Afflictions are harder to remove. Targets must succeed on 2 saves to remove them instead of 1.
+- **Spitecurse.** When an Afflicted creature misses an attack, they suffer the damage instead.
 
 **Level 11:**
-- **Entangling Hex.** (1/encounter) When you Afflict a target, all enemies within 3 spaces of them must make a DEX save or be Restrained for 1 round.
+- **Cursespitter.** Learn the Pestilent Affliction, double its Reach.
 
 **Level 15:**
-- **Blight Lord.** Your Curse Weaver damage is doubled. Afflicted creatures that drop to 0 HP explode in thorns, dealing WIL+INT necrotic damage to all creatures within 2 spaces.
+- **Hexcaster.** Your Enfeebled Affliction also Dazes the target. You can inflict Doomed 2/encounter.
 
-### Circle of Shadows
+### Coven of the Hunt
+
+Complexity: Medium
+> Bind yourself to a loyal familiar — owl, cat, rooster, fox — that mends and strikes at your call.
 
 **Level 3:**
-- **Shadow Hex.** When you Afflict a target, you become Hidden from them until the end of your next turn or until you attack.
-- **Dark Knowledge.** Learn 1 cantrip and 1 spell from the Ice school.
+- **Hexbinder's Familiar.** Choose any small animal to become your familiar (owl, cat, rooster, fox, etc.). Your familiar will follow you, can speak to you, and retains any abilities the base animal could but it may refuse instructions that would put it in danger. Choose 1 **Familiar Boon** that it grants to you.
+
+  **Familiar Boons:**
+  - **Protective.** Acts as a shield that grants +WIL armor.
+  - **Resourceful.** Gain WIL+INT max Hit Dice, these can be given to any ally.
+  - **Sly.** +WIL Initiative. When you roll Initiative, regain 2 mana (this expires at the end of combat if unused).
+  - **Scavenger.** Gain 3xWIL temp HP when you roll initiative.
+  - **Mystical.** You can cast spells from an ally's position INT times/encounter.
+  - **Swift.** You may move WIL spaces for free on each of your turns.
 
 **Level 7:**
-- **Umbral Step.** (1/round) When a creature with your Affliction takes damage, you may teleport to any space within 3 spaces of them.
+- **Bind Malady.** Reaction. INT/Safe Rest. Command your familiar to remove any single harmful condition from a creature within Reach 8.
+
+  *Harmful Conditions.* Ending "Dying" grants 1 HP, ending "Dazed" grants 1 action, etc.
 
 **Level 11:**
-- **Creeping Dread.** Afflicted creatures have disadvantage on saves against your spells.
+- **Empowered Familiar.** Choose a 2nd Familiar Boon.
 
 **Level 15:**
-- **Master of Puppets.** (1/encounter) Choose an Afflicted creature. For 1 round, you control their actions on their turn (they still make their own saves).
+- **Mighty Familiar.** Choose a 3rd Familiar Boon.
+
+## FAQ (from PDF)
+
+- **Brittle.** Teleporting or swapping places with a creature does not count as movement. Regular movement, forced movement, and falling, do.
+- **Doomed.** This could count as a crit since dice are rolled; however, the subsequent roll for additional crit damage would not be included as it is an additional roll. Dice that are not rolled *against* the target (e.g., Fury Dice, Judgment Dice) are not included. For an AoE that includes the doomed creature, the attack is rolled and the dice are summed as normal to determine damage for the other creatures; the doomed creature alone is treated as if every die rolled the max.
+- **Mark of Protection.** If a protected creature would take damage and gain the Dying condition, they can choose to not gain the condition, remaining at 1 HP instead.
+- **Pact of Enmity.** No dice are rolled so this doesn't count as a crit.
+- **Sigil of Journey.** The size limit is applied to creature you touch (e.g., a small Hexbinder could not swap places with a Large afflicted creature, but a willing Medium creature could).
+- **Soothsayer.** You can only increase a die up to its natural maximum or minimum (e.g., you can increase a d4 roll only up to 4, or decrease it to as low as 1).
 
 ---
 

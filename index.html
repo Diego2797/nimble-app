@@ -2558,7 +2558,7 @@ h1, h2, h3, h4 {
 
 <input type="file" id="imageUpload" class="hidden-input" accept="image/*">
 
-<script src="gamedata.js?v=v0.9-sm0.2-tc0.2-sh0.2-st2.0.3v01-zp2.0.3v01-bk0.2-cm0.2-hn0.2-mg0.2-os0.2"></script>
+<script src="gamedata.js?v=v0.9-sm0.2-tc0.2-sh0.2-st2.0.3v01-zp2.0.3v01-bk0.2-cm0.2-hn0.2-mg0.2-os0.2-hx1.0"></script>
 <script src="gmdata.js"></script>
 <script>
 /* =============================================================
@@ -3944,9 +3944,12 @@ const app = {
       // Circle of Sky & Storm picks Ice or Radiant at L3 — tracked in ch.stormshifterSchool
     },
     'Hexbinder': {
-      baseSchools: ['necrotic'],
-      tierLevels: {0:1, 1:2, 2:4, 3:6, 4:8, 5:10, 6:12, 7:14, 8:16, 9:18},
-      subclassSchools: { 'Circle of Thorns': ['wind'], 'Circle of Shadows': ['ice'] }
+      // Hexbinder casts from its own spell pool (not necrotic). Max tier is 5 (per PDF).
+      // Coven mystic mark can grant access to another school dynamically — not modeled here;
+      // player can add those spells manually via the picker.
+      baseSchools: ['hexbinder'],
+      tierLevels: {1:2, 2:4, 3:6, 4:8, 5:10},
+      subclassSchools: {}
     },
   },
 
@@ -4315,14 +4318,8 @@ const app = {
       });
     }
 
-    // Also add hexbinder spells
-    if (ch.className === 'Hexbinder' && spellData.hexbinder?.spells) {
-      spellData.hexbinder.spells.forEach(sp => {
-        if ((sp.tier || 0) <= maxTier && !spells.find(s => s.name === sp.name)) {
-          spells.push({ name: sp.name, tier: sp.tier, school: 'hexbinder', actions: sp.actions, range: sp.range || sp.reach, damage: sp.damage || 'None', description: sp.description || '' });
-        }
-      });
-    }
+    // Hexbinder's own spell pool is handled through the main schools.forEach loop above
+    // (SPELL_PROGRESSION.Hexbinder.baseSchools includes 'hexbinder').
 
     // Invoker of Chaos (Tempest Mage L7) / Invoker of Control (At Any Cost L7):
     // Learn exactly 1 cantrip + 1 tiered spell from Wind / Necrotic (NOT the whole school).
@@ -6706,7 +6703,7 @@ const app = {
     'Songweaver': { schools: ['wind', 'fire', 'ice', 'lightning', 'radiant', 'necrotic'], label: 'Wind + 1 chosen school' },
     'Stormshifter': { schools: ['lightning', 'wind'], label: 'Lightning, Wind' },
     'Shadowmancer': { schools: ['necrotic', 'classSpecific'], label: 'Necrotic / Class-Specific' },
-    'Hexbinder': { schools: ['necrotic', 'hexbinder'], label: 'Necrotic + Hexbinder' },
+    'Hexbinder': { schools: ['hexbinder'], label: 'Hexbinder' },
   },
 
   getSpellList() {
@@ -10716,7 +10713,7 @@ const app = {
       { name: 'Bard', description: 'Versatile performers and magic users', complexity: 'Complex', usesMana: true, mana: 3, spellcasting: true },
     ];
     // Hide expansion-book classes from character creation (kept in data for future use)
-    const HIDDEN_CLASSES = ['Hexbinder', 'Artificer'];
+    const HIDDEN_CLASSES = ['Artificer'];
     const visibleClasses = classes.filter(c => !HIDDEN_CLASSES.includes(c.name));
     let html = '<div class="option-grid">';
     visibleClasses.forEach(c => {

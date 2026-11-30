@@ -1733,116 +1733,131 @@ window.GAME_DATA = {
     // ---- 13. HEXBINDER ----
     {
       name: "Hexbinder",
+      description: "Mistress of afflictions and ancient pacts. Mend allies or fester enemies with equal mastery.",
       keyStats: ["WIL", "INT"],
       secondaryStats: ["STR", "DEX"],
-      hitDie: "d6",
-      startingHP: 10,
-      saves: { advantaged: "WIL", disadvantaged: "INT" },
+      hitDie: "d8",
+      startingHP: 13,
+      saves: { advantaged: "WIL", disadvantaged: "DEX" },
       armorProficiency: "Cloth",
       weaponProficiency: "Blades, Wands",
-      startingGear: ["Adventurer's Garb", "Ritual Dagger", "Hexing Focus", "Candles (6)"],
+      startingGear: ["Adventurer's Garb", "Dagger", "Portable Cauldron (bucket)"],
+      retrainFeature: {
+        name: "Bubble, Bubble!",
+        description: "You may choose different Hexbinder options whenever you brew at your cauldron during a Safe Rest.",
+        icon: "🧪"
+      },
+      retrainArrays: ["afflictions", "mysticMarks", "familiarBoons"],
       levels: {
         1: [
-          { name: "Hexcraft", description: "You know Necrotic cantrips. You learn 2 Afflictions and 1 Mystic Mark." },
-          { name: "Afflict", description: "Action: Range 6. Apply an Affliction you know to a target. The target may make a WIL save (DC 10+WIL) to resist. Afflictions last until the target takes a Safe Rest, you dismiss them, or you apply a different Affliction to the same target (replacing the old one, unless you Diminish)." },
-          { name: "Mystic Mark", description: "(1/turn) Free action: Apply a Mystic Mark you know to a creature you can see within 6 spaces. Marks last 1 round." }
+          { name: "Hex", description: "Reach 4, Action: 1d4+LVL damage, OR apply an Affliction on hit instead. On crit: do both." },
+          { name: "Afflictions", description: "You know the Withered and Frenzied Afflictions." }
         ],
         2: [
-          { name: "Mana and Unlock Tier 1 Spells", description: "Gain a mana pool equal to WIL + LVL. Unlock tier 1 Necrotic spells. Recharges on a Safe Rest." },
-          { name: "Curse Weaver", description: "Whenever a creature with one of your Afflictions takes damage, it takes +WIL additional necrotic damage (1/turn per creature)." }
+          { name: "Mana and Tier 1 Spells", description: "You unlock tier 1 Hexbinder spells and a mana pool to cast them. Your max mana pool is always equal to WIL+LVL and recharges on a Safe Rest." },
+          { name: "Diminution", description: "Reduce the mana cost of spells by 1 for each condition chosen: • Humble — the Range/Reach of the spell is halved. • Weak — roll with disadvantage (or enemies save with advantage). • Slow — spend 1 additional action. You can't diminish an effect a spell does not have (e.g., Humble on a spell with no Range/Reach)." }
         ],
         3: [
-          { name: "Subclass", description: "Choose Circle of Thorns or Circle of Shadows." },
-          { name: "Affliction (2)", description: "Learn a 3rd Affliction." },
-          { name: "Mystic Mark (2)", description: "Learn a 2nd Mystic Mark." }
+          { name: "Subclass", description: "Choose a Hexbinder subclass: Coven of the Hex or Coven of the Hunt." },
+          { name: "Consult the BONES", description: "(1/Safe Rest) Spend 10 minutes performing a ceremony to obtain information not otherwise available to you on a successful Insight check, roll with disadvantage." },
+          { name: "Affliction (3)", description: "Choose a 3rd Affliction." }
         ],
         4: [
-          { name: "Tier 2 Spells", description: "You may now cast tier 2 spells and upcast spells at tier 2." },
-          { name: "Key Stat Increase", description: "+1 WIL or INT." },
-          { name: "Diminution", description: "When you apply an Affliction to a target that already has one of your Afflictions, you may choose to Diminish the existing one instead of removing it. The Diminished Affliction's effect is permanently halved (round down) but both now apply." }
+          { name: "Mystic Mark", description: "Choose 1 Mystic Mark." },
+          { name: "Key Stat Increase", description: "+1 INT or WIL." },
+          { name: "Tier 2 Spells", description: "You may now cast tier 2 Hexbinder spells." }
         ],
         5: [
-          { name: "Upgraded Cantrips", description: "Your cantrips grow stronger." },
-          { name: "Secondary Stat Increase", description: "+1 STR or DEX." },
-          { name: "Affliction (3)", description: "Learn a 4th Affliction." }
+          { name: "Soothsayer", description: "Before combat begins, roll a Futuresight Die (1d6). Expend this die to add or subtract this result from any die rolled against a creature within Reach 4 rolls during this encounter." },
+          { name: "Blightwielder's Touch", description: "Roll Hex with advantage while at Reach 1." },
+          { name: "Secondary Stat Increase", description: "+1 STR or DEX." }
         ],
         6: [
-          { name: "Tier 3 Spells", description: "You may now cast tier 3 spells and upcast spells at tier 3." },
-          { name: "Mystic Mark (3)", description: "Learn a 3rd Mystic Mark." }
+          { name: "Mystic Mark (2)", description: "Choose a 2nd Mystic Mark." },
+          { name: "Tier 3 Spells", description: "You may now cast tier 3 Hexbinder spells." }
         ],
         7: [
-          { name: "Subclass Feature", description: "Gain your Hexbinder subclass feature." }
+          { name: "Subclass Feature", description: "Gain your Hexbinder subclass feature." },
+          { name: "Affliction (4)", description: "Choose a 4th Affliction." }
         ],
         8: [
-          { name: "Tier 4 Spells", description: "You may now cast tier 4 spells and upcast spells at tier 4." },
-          { name: "Key Stat Increase", description: "+1 WIL or INT." },
-          { name: "Affliction (4)", description: "Learn a 5th Affliction." }
+          { name: "Tier 4 Spells", description: "You may now cast tier 4 Hexbinder spells." },
+          { name: "Key Stat Increase", description: "+1 INT or WIL." }
         ],
         9: [
-          { name: "Secondary Stat Increase", description: "+1 STR or DEX." },
-          { name: "Mystic Mark (4)", description: "Learn a 4th Mystic Mark." }
+          { name: "Mystic Mark (3)", description: "Choose a 3rd Mystic Mark." },
+          { name: "Secondary Stat Increase", description: "+1 STR or DEX." }
         ],
         10: [
-          { name: "Tier 5 Spells", description: "You may now cast tier 5 spells and upcast spells at tier 5." },
-          { name: "Upgraded Cantrips", description: "Your cantrips grow stronger." }
+          { name: "Soothsayer (2)", description: "Roll 2 Futuresight Dice instead, they have Reach 8." },
+          { name: "Tier 5 Spells", description: "You may now cast tier 5 Hexbinder spells." }
         ],
         11: [
           { name: "Subclass Feature", description: "Gain your Hexbinder subclass feature." }
         ],
         12: [
-          { name: "Tier 6 Spells", description: "You may now cast tier 6 spells and upcast spells at tier 6." },
-          { name: "Key Stat Increase", description: "+1 WIL or INT." },
-          { name: "Affliction (5)", description: "Learn a 6th Affliction." }
+          { name: "Mystic Mark (4)", description: "Choose a 4th Mystic Mark." },
+          { name: "Key Stat Increase", description: "+1 INT or WIL." },
+          { name: "Affliction (5)", description: "Choose a 5th Affliction." }
         ],
         13: [
+          { name: "Misery Maker", description: "Increase the max number of Afflictions you can apply by 1." },
           { name: "Secondary Stat Increase", description: "+1 STR or DEX." }
         ],
         14: [
-          { name: "Tier 7 Spells", description: "You may now cast tier 7 spells and upcast spells at tier 7." },
-          { name: "Mystic Mark (5)", description: "Learn a 5th Mystic Mark." }
+          { name: "Soothsayer (3)", description: "Roll your Futuresight Dice with advantage." }
         ],
         15: [
-          { name: "Subclass Feature", description: "Gain your Hexbinder subclass feature." },
-          { name: "Upgraded Cantrips", description: "Your cantrips grow stronger." }
+          { name: "Subclass Feature", description: "Gain your Hexbinder subclass feature." }
         ],
         16: [
-          { name: "Tier 8 Spells", description: "You may now cast tier 8 spells and upcast spells at tier 8." },
-          { name: "Key Stat Increase", description: "+1 WIL or INT." }
+          { name: "Mystic Mark (5)", description: "Choose a 5th Mystic Mark." },
+          { name: "Key Stat Increase", description: "+1 INT or WIL." }
         ],
         17: [
-          { name: "Secondary Stat Increase", description: "+1 STR or DEX." },
-          { name: "Affliction (6)", description: "Learn a 7th Affliction." }
+          { name: "Soothsayer (4)", description: "Increase your Futuresight Dice to 1d8." },
+          { name: "Secondary Stat Increase", description: "+1 STR or DEX." }
         ],
         18: [
-          { name: "Tier 9 Spells", description: "You may now cast tier 9 spells and upcast spells at tier 9." }
+          { name: "Doombringer", description: "You may spend 1 mana to ignore the encounter limit on DOOM." }
         ],
         19: [
-          { name: "Epic Boon", description: "Choose an Epic Boon." }
+          { name: "Epic Boon", description: "Choose an Epic Boon (see pg. 23 of the GM's Guide)." }
         ],
         20: [
-          { name: "Grand Hexbinder", description: "+1 to any 2 of your stats. Your Afflictions can no longer be saved against. You may have up to 3 un-Diminished Afflictions on a single target." }
+          { name: "Sage of Banes", description: "Increase any 2 stats by 1. Hex and Misery apply 1 additional Affliction." }
         ]
       },
+      // Afflictions — Max INT different Afflictions on 1 creature at a time.
+      // Last for as long as you maintain Concentration (DC 10 STR save when crit).
       afflictions: [
-        { name: "Hex of Weakness", description: "The target deals -WIL damage on all attacks (minimum 1)." },
-        { name: "Hex of Frailty", description: "The target's armor is reduced by WIL (minimum 0)." },
-        { name: "Hex of Lethargy", description: "The target's speed is reduced by WIL (minimum 1)." },
-        { name: "Hex of Misfortune", description: "The target has disadvantage on their next save." },
-        { name: "Hex of Agony", description: "At the start of the target's turn, they take WIL necrotic damage (ignoring armor)." },
-        { name: "Hex of Binding", description: "The target cannot move more than 6 spaces away from the point where they were Afflicted." },
-        { name: "Hex of Vulnerability", description: "The target has vulnerability to the next damage type they take (they take double damage from it)." },
-        { name: "Hex of Silence", description: "The target cannot cast spells or use abilities that require verbal components." },
-        { name: "Hex of Dread", description: "The target is Frightened of you." },
-        { name: "Hex of Rot", description: "The target cannot be healed. Healing effects deal necrotic damage instead." }
+        { name: "Brittle", description: "Target suffers 1 damage for each space it moves (or is moved). Level 10: 2 damage/space." },
+        { name: "Dimmed", description: "Target has disadvantage 2 when attacking beyond Range/Reach 1." },
+        { name: "Doomed", description: "(1/encounter) Maximize the next roll against target." },
+        { name: "Enfeebled", description: "Target falls Prone at the end of each of your turns." },
+        { name: "Frenzied", description: "Target's first attack each round MUST be against the nearest random creature (acts first amongst monsters)." },
+        { name: "Pestilent", description: "On death of target: creatures within Reach 2 of it suffer LVL damage (ignoring armor)." },
+        { name: "Sundered", description: "Target's armor reduced 1 step." },
+        { name: "Withered", description: "Target's first attack against a friendly creature each round is made with disadvantage." }
       ],
       mysticMarks: [
-        { name: "Mark of Pain", description: "The next time the marked creature takes damage this round, it takes +INT additional damage." },
-        { name: "Mark of Pursuit", description: "You may move up to 3 spaces toward the marked creature for free." },
-        { name: "Mark of Revelation", description: "The marked creature cannot be Hidden or Invisible and cannot benefit from cover." },
-        { name: "Mark of Warding", description: "The next attack the marked creature makes this round has disadvantage." },
-        { name: "Mark of Disruption", description: "If the marked creature casts a spell this round, they must make a Concentration check or lose the spell." },
-        { name: "Mark of Feedback", description: "The next time the marked creature deals damage this round, they take half that damage themselves (necrotic, ignoring armor)." },
-        { name: "Mark of Transference", description: "If the marked creature takes damage this round, you heal HP equal to your WIL." }
+        { name: "Bramble Mark", description: "Action: Touch an ally and grant them an aura of mystical thorns (max 1 ally at a time). Attackers take damage equal to their armor whenever they Defend. The thorns last for WIL attacks or 1 min." },
+        { name: "Broom Flight", description: "Spend 1 mana to gain flying for 1 hour (or until you fall). When crit while flying you fall, landing Prone." },
+        { name: "Coven", description: "Choose 1 spell school a close ally knows, you can cast tiered spells from that school (Healer of the Old Ways: non-Hexbinder healing spells cannot be Diminished)." },
+        { name: "Mark of Protection", description: "Creatures you heal can ignore 1 negative condition they would receive within the next minute." },
+        { name: "Pact of Enmity", description: "The next time you would apply an Affliction, instead bind yourself to a creature with a pact of mutual destruction. Both of you deal MAX damage to each other (instead of rolling dice)." },
+        { name: "Sigil of Journey", description: "Action: you or another willing creature you touch exchange places with an Afflicted creature up to 1 size larger you can see within Reach 8." },
+        { name: "Sigil of Root", description: "(1/encounter) Your Enfeebled affliction also Restrains for 1 round." },
+        { name: "Word of Decay", description: "Whenever you use a Futuresight Die against an Afflicted target, take the max value. Whenever your Afflicted target dies, regain 1 spent Futuresight Die." }
+      ],
+      // Familiar Boons — Coven of the Hunt subclass picks (L3: 1, L11: 2nd, L15: 3rd).
+      familiarBoons: [
+        { name: "Protective", description: "Acts as a shield that grants +WIL armor." },
+        { name: "Resourceful", description: "Gain WIL+INT max Hit Dice, these can be given to any ally." },
+        { name: "Sly", description: "+WIL Initiative. When you roll Initiative, regain 2 mana (this expires at the end of combat if unused)." },
+        { name: "Scavenger", description: "Gain 3xWIL temp HP when you roll initiative." },
+        { name: "Mystical", description: "You can cast spells from an ally's position INT times/encounter." },
+        { name: "Swift", description: "You may move WIL spaces for free on each of your turns." }
       ]
     }
   ],
@@ -2590,29 +2605,25 @@ window.GAME_DATA = {
     ],
     hexbinder: [
       {
-        name: "Circle of Thorns",
+        name: "Coven of the Hex",
         className: "Hexbinder",
+        description: "Affliction-focused witchcraft. Spread your curses through a battlefield with unmatched spite.",
         features: {
-          3:  [
-            { name: "Thorn Binding", description: "Whenever you Afflict a target, thorny vines erupt around them. They take 1d4 piercing damage whenever they move." },
-            { name: "Nature's Spite", description: "You learn cantrips from the Wind school." }
-          ],
-          7:  [{ name: "Deepening Roots", description: "Your Afflictions are harder to remove. Targets must succeed on 2 saves to remove them instead of 1." }],
-          11: [{ name: "Entangling Hex", description: "(1/encounter) When you Afflict a target, all enemies within 3 spaces of them must make a DEX save or be Restrained for 1 round." }],
-          15: [{ name: "Blight Lord", description: "Your Curse Weaver damage is doubled. Afflicted creatures that drop to 0 HP explode in thorns, dealing WIL+INT necrotic damage to all creatures within 2 spaces." }]
+          3:  [{ name: "Haunted", description: "When an Afflicted creature dies, apply all of their Afflictions to another enemy within Reach 8 of them." }],
+          7:  [{ name: "Spitecurse", description: "When an Afflicted creature misses an attack, they suffer the damage instead." }],
+          11: [{ name: "Cursespitter", description: "Learn the Pestilent Affliction, double its Reach." }],
+          15: [{ name: "Hexcaster", description: "Your Enfeebled Affliction also Dazes the target. You can inflict Doomed 2/encounter." }]
         }
       },
       {
-        name: "Circle of Shadows",
+        name: "Coven of the Hunt",
         className: "Hexbinder",
+        description: "Bind yourself to a loyal familiar — owl, cat, rooster, fox — that mends and strikes at your call.",
         features: {
-          3:  [
-            { name: "Shadow Hex", description: "When you Afflict a target, you become Hidden from them until the end of your next turn or until you attack." },
-            { name: "Dark Knowledge", description: "Learn 1 cantrip and 1 spell from the Ice school." }
-          ],
-          7:  [{ name: "Umbral Step", description: "(1/round) When a creature with your Affliction takes damage, you may teleport to any space within 3 spaces of them." }],
-          11: [{ name: "Creeping Dread", description: "Afflicted creatures have disadvantage on saves against your spells." }],
-          15: [{ name: "Master of Puppets", description: "(1/encounter) Choose an Afflicted creature. For 1 round, you control their actions on their turn (they still make their own saves)." }]
+          3:  [{ name: "Hexbinder's Familiar", description: "Choose any small animal to become your familiar (owl, cat, rooster, fox, etc.). Your familiar will follow you, can speak to you, and retains any abilities the base animal could but it may refuse instructions that would put it in danger. Choose 1 Familiar Boon that it grants to you (use Bubble, Bubble! during a Safe Rest to pick/swap). Options: Protective, Resourceful, Sly, Scavenger, Mystical, Swift." }],
+          7:  [{ name: "Bind Malady", description: "Reaction. INT/Safe Rest. Command your familiar to remove any single harmful condition from a creature within Reach 8. (Ending \"Dying\" grants 1 HP, ending \"Dazed\" grants 1 action, etc.)" }],
+          11: [{ name: "Empowered Familiar", description: "Choose a 2nd Familiar Boon (use Bubble, Bubble! during a Safe Rest to pick/swap)." }],
+          15: [{ name: "Mighty Familiar", description: "Choose a 3rd Familiar Boon (use Bubble, Bubble! during a Safe Rest to pick/swap)." }]
         }
       }
     ],
@@ -2881,14 +2892,14 @@ window.GAME_DATA = {
     hexbinder: {
       name: "Hexbinder Spells",
       spells: [
-        { name: "Misery", tier: 1, actions: 2, reach: "8 spaces", damage: "1d8+LVL", description: "On hit: apply an Affliction instead. On crit: do both.", type: "single", class: "Hexbinder" },
-        { name: "Life Bloom", tier: 1, actions: 1, reach: "8 spaces", damage: "None (Heal)", description: "Consume 1 of your own Hit Dice and 1 from a willing target. Heal your target and another creature within Reach the sum of those dice.", type: "single", class: "Hexbinder" },
-        { name: "Twitch Curse", tier: 2, actions: 1, reach: "8 spaces", damage: "None", description: "Reaction: When a creature within Reach attacks, Defend for free. Move the attacker 1 space (+1 per Affliction they have). Opportunity attacks triggered this way have advantage.", type: "single", class: "Hexbinder" },
-        { name: "Bloodcurse", tier: 2, actions: 2, reach: "8 spaces", damage: "1d4+LVL", description: "Increment die size for each Affliction they have. On hit: target is secretly Bloodcursed, suffering 2x the next damage they deal (ignoring armor).", type: "single", class: "Hexbinder" },
-        { name: "Wyrding Strands", tier: 3, actions: 2, reach: "8 spaces", damage: "None", description: "Move creatures in a 4x4 area a total of 2d6 spaces, divided as you choose. Large+ creatures move half as far.", type: "aoe", class: "Hexbinder" },
-        { name: "Frogify", tier: 3, actions: 2, reach: "8 spaces", damage: "None", description: "On failed WIL save, turn a creature into a harmless, armorless, tiny FROG for up to 1 min. On save, only reduce armor to none. Damage or recast ends effect.", type: "single", class: "Hexbinder" },
-        { name: "Malediction", tier: 4, actions: 2, reach: "4 spaces", damage: "KEYd4 x LVL (ignoring armor)", description: "Roll KEYd4 Primary Dice. For each hit, deal LVL damage to a creature within Reach (ignoring armor). Max 1 die per creature.", type: "aoe", class: "Hexbinder" },
-        { name: "Circle of Thorns", tier: 4, actions: 2, reach: "8 spaces", damage: "KEYd6", description: "Fill every empty adjacent space around a creature with thorns. Creatures entering DEX save or take KEYd6 damage and become Restrained, half on save. Lasts up to 1 min or 3 damage instances.", type: "single", class: "Hexbinder" },
+        { name: "Misery", tier: 1, actions: 2, reach: "8 spaces", damage: "1d8+LVL", description: "On hit: apply an Affliction. On crit: apply 2 instead.", type: "single", class: "Hexbinder" },
+        { name: "Life Bloom", tier: 1, actions: 1, reach: "8 spaces", damage: "None (Heal)", description: "Consume 1 of your own Hit Dice, and 1 more from a willing target. Heal your target and another creature within Reach the sum of those dice.", type: "single", class: "Hexbinder" },
+        { name: "Twitch Curse", tier: 2, actions: 1, reach: "8 spaces", damage: "None", description: "Reaction: When attacked by a creature within Reach, Defend for free. First move the attacker 1 space (+1 space for each Affliction they have). Opportunity attacks triggered this way are made with advantage instead of disadvantage. (If you are no longer a valid target after moving them — out of line of sight / Reach / Range — the triggering attack misses.)", type: "single", class: "Hexbinder" },
+        { name: "Bloodcurse", tier: 2, actions: 2, reach: "8 spaces", damage: "1d4+LVL", description: "Increment the die size for each Affliction they have. On hit: target becomes secretly Bloodcursed, suffering 2x the next damage they deal (ignoring armor).", type: "single", class: "Hexbinder" },
+        { name: "Wyrding Strands", tier: 3, actions: 2, reach: "8 spaces", damage: "None", description: "Move creatures in a 4x4 area a total of 2d6 spaces, divided among them as you choose. Large or larger creatures move half as far.", type: "aoe", class: "Hexbinder" },
+        { name: "Frogify", tier: 3, actions: 2, reach: "8 spaces", damage: "None", description: "On a failed WIL save, turn a creature into a harmless, armorless, tiny FROG for up to 1 min. It can still move but not attack (except for bugs). On a save, they are partially transformed, only reducing their armor to none instead. Damage or casting this again ends the effect.", type: "single", class: "Hexbinder" },
+        { name: "Maledicton", tier: 4, actions: 2, reach: "4 spaces", damage: "LVL per hit (ignoring armor)", description: "Roll KEYd4 Primary Dice. For each hit, deal LVL damage to a creature within Reach (ignoring armor). Max 1 die per creature.", type: "aoe", class: "Hexbinder" },
+        { name: "Circle of Thorns", tier: 4, actions: 2, reach: "8 spaces", damage: "KEYd6", description: "Fill every empty adjacent space around a creature with a growth of thorns. Creatures who enter the area must make a DEX save or take KEYd6 damage and become Restrained, half on save. Lasts up to 1 min or until it has dealt damage 3 times.", type: "single", class: "Hexbinder" },
         { name: "Terror", tier: 5, actions: 2, reach: "8 spaces", damage: "LVL x 1d4 (ignoring armor)", description: "Advantage for each Affliction on the target.", type: "single", class: "Hexbinder" }
       ]
     },
