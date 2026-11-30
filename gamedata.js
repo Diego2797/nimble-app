@@ -1760,7 +1760,8 @@ window.GAME_DATA = {
         3: [
           { name: "Subclass", description: "Choose a Hexbinder subclass: Coven of the Hex or Coven of the Hunt." },
           { name: "Consult the BONES", description: "(1/Safe Rest) Spend 10 minutes performing a ceremony to obtain information not otherwise available to you on a successful Insight check, roll with disadvantage." },
-          { name: "Affliction (3)", description: "Choose a 3rd Affliction." }
+          { name: "Affliction (3)", description: "Choose a 3rd Affliction." },
+          { name: "Bubble, Bubble!", description: "You may choose different Hexbinder options whenever you brew at your cauldron during a Safe Rest." }
         ],
         4: [
           { name: "Mystic Mark", description: "Choose 1 Mystic Mark." },

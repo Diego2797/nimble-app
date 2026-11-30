@@ -2768,6 +2768,7 @@ Gained at Level 2. Recharges on a Safe Rest.
 - **Hexbinder Subclass.** Choose a Hexbinder subclass: **Coven of the Hex** or **Coven of the Hunt**.
 - **Consult the BONES.** (1/Safe Rest) Spend 10 minutes performing a ceremony to obtain information not otherwise available to you on a successful Insight check, roll with disadvantage.
 - **Afflictions (3).** Choose a 3rd Affliction.
+- **Bubble, Bubble!** You may choose different Hexbinder options whenever you brew at your cauldron during a Safe Rest.
 
 ### Level 4
 - **Mystic Mark.** Choose 1 Mystic Mark.

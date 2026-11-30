@@ -2558,7 +2558,7 @@ h1, h2, h3, h4 {
 
 <input type="file" id="imageUpload" class="hidden-input" accept="image/*">
 
-<script src="gamedata.js?v=v0.9-sm0.2-tc0.2-sh0.2-st2.0.3v01-zp2.0.3v01-bk0.2-cm0.2-hn0.2-mg0.2-os0.2-hx1.0"></script>
+<script src="gamedata.js?v=v0.9-sm0.2-tc0.2-sh0.2-st2.0.3v01-zp2.0.3v01-bk0.2-cm0.2-hn0.2-mg0.2-os0.2-hx1.0-bb"></script>
 <script src="gmdata.js"></script>
 <script>
 /* =============================================================
@@ -3472,7 +3472,13 @@ const app = {
       html += `<button class="btn btn-secondary btn-small" onclick="app.addAbilityModal()">+ Add Ability</button>`;
     }
     const retrainFeat = classData?.retrainFeature;
-    if (retrainFeat && abilities.find(a => a.name === retrainFeat.name)) {
+    // Show the retrain button either when the retrain ability is already in the
+    // ability list (normal path, added on level-up) OR when the character has
+    // any picks in a retrain array — covers legacy characters whose retrain
+    // feature was a late addition to the class data.
+    const hasRetrainAbility = retrainFeat && abilities.find(a => a.name === retrainFeat.name);
+    const hasAnyRetrainPicks = retrainFeat && (classData.retrainArrays || []).some(k => (ch.chosenAbilities?.[k] || []).length > 0);
+    if (retrainFeat && (hasRetrainAbility || hasAnyRetrainPicks)) {
       const icon = retrainFeat.icon || '⟳';
       html += `<button class="btn btn-small" style="background:var(--leather-dark);color:var(--parchment)" onclick="app.retrainModal()">${icon} ${this.esc(retrainFeat.name)}</button>`;
     }
