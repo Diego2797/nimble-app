@@ -3486,6 +3486,16 @@ const app = {
         : 'background:var(--gold);color:var(--leather-dark);font-weight:bold';
       html += `<button class="btn btn-small" style="${btnStyle}" onclick="app.invokerPicksModal()">${this.icon('sparkle', 14)} ${this.esc(label)}</button>`;
     }
+    // Hexbinder Coven mystic mark: pick which spell school a close ally's teaching grants.
+    if (this.hasCovenPick(ch)) {
+      const current = ch.covenSchool;
+      const schoolLabel = current ? (current.charAt(0).toUpperCase() + current.slice(1)) : null;
+      const label = current ? `Coven: ${schoolLabel} — Change` : 'Pick Coven School';
+      const btnStyle = current
+        ? 'background:var(--leather-dark);color:var(--parchment)'
+        : 'background:var(--gold);color:var(--leather-dark);font-weight:bold';
+      html += `<button class="btn btn-small" style="${btnStyle}" onclick="app.covenSchoolModal()">🎭 ${this.esc(label)}</button>`;
+    }
     html += `</div>`;
 
     // Spells (always shown — homebrew may grant spells to any class)
@@ -3495,7 +3505,7 @@ const app = {
       html += '<p style="font-size:0.8rem;color:var(--ink-light);padding:8px 0">No spells known.</p>';
     } else {
       const tierLabels = { 0: 'Cantrip', 1: 'Tier 1', 2: 'Tier 2', 3: 'Tier 3', 4: 'Tier 4', 5: 'Tier 5', 6: 'Tier 6', 7: 'Tier 7', 8: 'Tier 8', 9: 'Tier 9' };
-      const schoolLabels = { fire: 'Fire', ice: 'Ice', lightning: 'Lightning', wind: 'Wind', radiant: 'Radiant', necrotic: 'Necrotic' };
+      const schoolLabels = { fire: 'Fire', ice: 'Ice', lightning: 'Lightning', wind: 'Wind', radiant: 'Radiant', necrotic: 'Necrotic', hexbinder: 'Hexbinder' };
       // Group by: class-specific (no school), then each school, then utility
       const classSpells = [];
       const utilitySpells = [];
@@ -4232,7 +4242,68 @@ const app = {
     if (ch.songweaverSchool && !schools.includes(ch.songweaverSchool)) schools.push(ch.songweaverSchool);
     // Stormshifter Sky & Storm extra school
     if (ch.stormshifterSchool && !schools.includes(ch.stormshifterSchool)) schools.push(ch.stormshifterSchool);
+    // Hexbinder Coven mystic mark: grants one additional school chosen by the player.
+    // Tied to ch.covenSchool and the Coven pick in chosenAbilities.mysticMarks.
+    if (ch.covenSchool && this.hasCovenPick && this.hasCovenPick(ch) && !schools.includes(ch.covenSchool)) {
+      schools.push(ch.covenSchool);
+    }
     return schools;
+  },
+
+  // True if the character has picked the Coven mystic mark (Hexbinder).
+  hasCovenPick(ch) {
+    if (!ch || ch.className !== 'Hexbinder') return false;
+    const picks = (ch.chosenAbilities && ch.chosenAbilities.mysticMarks) || [];
+    return picks.includes('Coven');
+  },
+
+  covenSchoolModal() {
+    const ch = this.getChar();
+    if (!ch) return;
+    if (!this.hasCovenPick(ch)) { this.toast('Pick the Coven mystic mark first.'); return; }
+    const schools = ['fire', 'ice', 'lightning', 'wind', 'radiant', 'necrotic'];
+    const schoolLabels = { fire: 'Fire', ice: 'Ice', lightning: 'Lightning', wind: 'Wind', radiant: 'Radiant', necrotic: 'Necrotic' };
+    let html = `<h3>🎭 Coven — Pick a Spell School</h3>
+      <div style="font-size:0.75rem;color:var(--ink-light);margin-bottom:12px;font-style:italic">
+        Choose 1 spell school a close ally knows. You can cast tiered spells from that school. Change it any time (for example, when your party composition changes).
+      </div>`;
+    schools.forEach(s => {
+      const isCurrent = ch.covenSchool === s;
+      html += `<div onclick="app.setCovenSchool('${s}')"
+        style="background:${isCurrent ? 'var(--gold)' : 'var(--parchment-dark)'};color:${isCurrent ? '#fff' : 'var(--ink)'};padding:10px 12px;border-radius:6px;margin-bottom:5px;cursor:pointer;border:1px solid ${isCurrent ? 'var(--burgundy)' : 'transparent'};font-weight:bold">
+        ${schoolLabels[s]}${isCurrent ? ' ✓' : ''}
+      </div>`;
+    });
+    html += `<div class="modal-buttons"><button class="btn btn-secondary" style="width:100%" onclick="app.closeModal()">Close</button></div>`;
+    this.showModal(html);
+  },
+
+  setCovenSchool(school) {
+    const ch = this.getChar();
+    if (!ch) return;
+    if (ch.covenSchool === school) { this.closeModal(); return; }
+    // Remove old covenPick-tagged spells so a school change cleanly swaps the spell list.
+    const cleaned = (ch.spells || []).filter(s => !s.covenPick);
+    this.updateChar({ covenSchool: school, spells: cleaned });
+    // Reload spells through the normal auto-loader, then tag the new covenSchool entries.
+    const refreshed = this.autoLoadSpells(this.getChar());
+    const data = this.getData();
+    const spellData = data.spells || {};
+    const schoolSpells = [
+      ...(spellData[school]?.cantrips || []),
+      ...(spellData[school]?.spells || [])
+    ];
+    const tagged = refreshed.map(sp => {
+      if (sp.school === school && schoolSpells.find(ss => ss.name === sp.name)) {
+        return { ...sp, covenPick: true };
+      }
+      return sp;
+    });
+    this.updateChar({ spells: tagged });
+    this.closeModal();
+    const label = school.charAt(0).toUpperCase() + school.slice(1);
+    this.toast(`Coven: now casting from ${label}.`);
+    this.render();
   },
 
   // Get max spell tier a character can cast at their current level
@@ -4633,7 +4704,45 @@ const app = {
       fiendishBoonStat: null,
       stormshifterSchool: null, // Circle of Sky & Storm: 'ice' | 'radiant'
       stormshifterReplacedSchool: null, // Circle of Venom & Web / Cinder & Ash: 'lightning' | 'wind'
+      familiarBoonChoices: [], // Coven of the Hunt: boon names picked this level-up (L3/11/15 each pick 1)
     };
+    this.renderLevelUpModal();
+  },
+
+  // Returns { delta, featureName } if this level-up grants a Familiar Boon pick
+  // for the Coven of the Hunt subclass (effective subclass = current OR being picked).
+  // delta is always 1 at L3 / L11 / L15 for Coven of the Hunt, 0 otherwise.
+  _familiarBoonTriggerForLevelUp() {
+    const ch = this.getChar();
+    const st = this.levelUpState;
+    if (!ch || !st) return null;
+    const effSubclass = st.subclassChoice || ch.subclass;
+    if (effSubclass !== 'Coven of the Hunt') return null;
+    const subData = st.subclassOptions.find(s => s.name === 'Coven of the Hunt');
+    if (!subData) return null;
+    const subFeats = subData.features?.[st.newLevel] || [];
+    const triggerNames = new Set(["Hexbinder's Familiar", 'Empowered Familiar', 'Mighty Familiar']);
+    const trigger = subFeats.find(f => triggerNames.has(f.name));
+    if (!trigger) return null;
+    return { delta: 1, featureName: trigger.name };
+  },
+
+  toggleLevelUpFamiliarBoon(name) {
+    const st = this.levelUpState;
+    if (!st) return;
+    const trigger = this._familiarBoonTriggerForLevelUp();
+    if (!trigger) return;
+    const picks = st.familiarBoonChoices;
+    const idx = picks.indexOf(name);
+    if (idx >= 0) {
+      picks.splice(idx, 1);
+    } else if (picks.length < trigger.delta) {
+      picks.push(name);
+    } else {
+      // Replace single-pick (common case: delta=1)
+      picks.length = 0;
+      picks.push(name);
+    }
     this.renderLevelUpModal();
   },
 
@@ -5029,6 +5138,27 @@ const app = {
       </div>`;
     }
 
+    // --- Familiar Boon picker (Coven of the Hunt: L3/11/15) ---
+    const boonTrigger = this._familiarBoonTriggerForLevelUp();
+    if (boonTrigger) {
+      const boons = st.classData?.familiarBoons || [];
+      const already = (ch.chosenAbilities?.familiarBoons) || [];
+      const picks = st.familiarBoonChoices;
+      html += `<div style="margin-bottom:12px;padding:8px;background:var(--parchment);border:2px solid var(--gold);border-radius:6px">
+        <div style="font-weight:bold;color:var(--burgundy);margin-bottom:4px">🦊 ${this.esc(boonTrigger.featureName)} — Pick ${boonTrigger.delta} Familiar Boon${boonTrigger.delta > 1 ? 's' : ''}</div>
+        <div style="font-size:0.7rem;color:var(--ink-light);margin-bottom:6px">Picked so far: ${picks.length}/${boonTrigger.delta}. Can be changed later with Bubble, Bubble!</div>`;
+      boons.forEach(b => {
+        if (already.includes(b.name)) return; // can't re-pick what was picked in a previous level
+        const isPicked = picks.includes(b.name);
+        html += `<div onclick="app.toggleLevelUpFamiliarBoon('${b.name.replace(/'/g, "\\'")}')"
+          style="background:${isPicked ? 'var(--gold)' : 'var(--parchment-dark)'};color:${isPicked ? '#fff' : 'var(--ink)'};padding:6px 8px;border-radius:6px;margin-bottom:3px;cursor:pointer;border:1px solid ${isPicked ? 'var(--burgundy)' : 'transparent'}">
+          <div style="font-weight:bold;font-size:0.8rem">${this.esc(b.name)}${isPicked ? ' ✓' : ''}</div>
+          <div style="font-size:0.65rem;color:${isPicked ? '#ffe' : 'var(--ink-light)'}">${this.esc(b.description)}</div>
+        </div>`;
+      });
+      html += `</div>`;
+    }
+
     // --- New Spells Preview ---
     const subForSpells = st.subclassChoice || ch.subclass || null;
     const stormshifterSchoolForSpells = st.stormshifterSchool || ch.stormshifterSchool || null;
@@ -5070,6 +5200,8 @@ const app = {
       return (st.utilitySchoolPicks[cat.index] || []).length >= (cat.numSchools || 1);
     });
     if (!schoolPickComplete) canConfirm = false;
+    // Coven of the Hunt: must pick the Familiar Boon(s) granted at this level
+    if (boonTrigger && st.familiarBoonChoices.length < boonTrigger.delta) canConfirm = false;
     st.categorized.forEach(cat => {
       if (cat.type === 'subclass' && !st.subclassChoice) canConfirm = false;
       if (cat.type === 'statIncrease' && !st.statChoices[cat.index]) canConfirm = false;
@@ -5167,6 +5299,8 @@ const app = {
     // Reset base-school-replacement pick if not on a subclass that uses it
     const replaceChoiceSubs = ['Circle of Venom & Web', 'Circle of Cinder & Ash'];
     if (!replaceChoiceSubs.includes(st.subclassChoice)) st.stormshifterReplacedSchool = null;
+    // Reset Familiar Boon picks if subclass changed away from Coven of the Hunt
+    if (st.subclassChoice !== 'Coven of the Hunt') st.familiarBoonChoices = [];
     this.renderLevelUpModal();
   },
 
@@ -5366,6 +5500,21 @@ const app = {
           }
         });
       }
+    }
+
+    // Coven of the Hunt: apply Familiar Boon picks (L3/11/15 subclass features)
+    if (st.familiarBoonChoices && st.familiarBoonChoices.length > 0) {
+      const boons = st.classData?.familiarBoons || [];
+      if (!chosenAbilities.familiarBoons) chosenAbilities.familiarBoons = [];
+      st.familiarBoonChoices.forEach(name => {
+        const b = boons.find(x => x.name === name);
+        if (b && !abilities.find(a => a.name === b.name)) {
+          abilities.push({ name: b.name, description: b.description || '' });
+        }
+        if (!chosenAbilities.familiarBoons.includes(name)) {
+          chosenAbilities.familiarBoons.push(name);
+        }
+      });
     }
 
     // Add chosen abilities from arrays (+ parent feature mechanic if present)
@@ -6120,6 +6269,7 @@ const app = {
       martialArts: 'Martial Arts',
       afflictions: 'Afflictions',
       mysticMarks: 'Mystic Marks',
+      familiarBoons: 'Familiar Boons',
     };
     return map[key] || key.charAt(0).toUpperCase() + key.slice(1);
   },
