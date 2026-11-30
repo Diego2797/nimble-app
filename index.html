@@ -3472,13 +3472,25 @@ const app = {
       html += `<button class="btn btn-secondary btn-small" onclick="app.addAbilityModal()">+ Add Ability</button>`;
     }
     const retrainFeat = classData?.retrainFeature;
-    // Show the retrain button either when the retrain ability is already in the
-    // ability list (normal path, added on level-up) OR when the character has
-    // any picks in a retrain array — covers legacy characters whose retrain
-    // feature was a late addition to the class data.
+    // Show the retrain button when ANY of these hold:
+    //  1. The retrain ability is already in abilities[] (normal path).
+    //  2. The character has any picks in a retrain array (legacy fallback).
+    //  3. The character's level >= the level where the class declares the
+    //     retrain feature. Catches characters who leveled past the retrain
+    //     unlock before the feature was wired in (e.g., Hexbinder pre-L3 fix).
+    let retrainUnlockLevel = null;
+    if (retrainFeat && classData?.levels) {
+      for (const [lvl, feats] of Object.entries(classData.levels)) {
+        if (Array.isArray(feats) && feats.some(f => f.name === retrainFeat.name)) {
+          retrainUnlockLevel = parseInt(lvl, 10);
+          break;
+        }
+      }
+    }
     const hasRetrainAbility = retrainFeat && abilities.find(a => a.name === retrainFeat.name);
     const hasAnyRetrainPicks = retrainFeat && (classData.retrainArrays || []).some(k => (ch.chosenAbilities?.[k] || []).length > 0);
-    if (retrainFeat && (hasRetrainAbility || hasAnyRetrainPicks)) {
+    const atOrPastRetrainLevel = retrainFeat && retrainUnlockLevel !== null && (ch.level || 1) >= retrainUnlockLevel;
+    if (retrainFeat && (hasRetrainAbility || hasAnyRetrainPicks || atOrPastRetrainLevel)) {
       const icon = retrainFeat.icon || '⟳';
       html += `<button class="btn btn-small" style="background:var(--leather-dark);color:var(--parchment)" onclick="app.retrainModal()">${icon} ${this.esc(retrainFeat.name)}</button>`;
     }
