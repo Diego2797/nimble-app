@@ -3285,6 +3285,165 @@ h1, h2, h3, h4 {
   margin-top: 10px;
 }
 
+/* ============================================================
+   CÓDICE PHASE 4.5 — Burgundy bleed cleanup + contrast fixes
+   ============================================================ */
+
+/* Primary (gold) button: pure white text for max contrast on amber. */
+.btn-gold { color: #fff !important; }
+.btn-gold:hover { color: #fff; }
+.btn-gold svg { color: #fff; }
+
+/* Secondary button: visible border instead of invisible transparent one. */
+.btn-secondary {
+  background: var(--c-surface);
+  color: var(--c-ink);
+  border: 1px solid var(--c-border-strong);
+}
+.btn-secondary:hover { background: var(--c-surface-2); }
+
+/* ---- Dice roller ---- */
+.dice-btn {
+  border: 1.5px solid var(--c-border-strong);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 10px;
+}
+.dice-btn.selected {
+  background: var(--c-primary);
+  color: #fff;
+  border-color: var(--c-primary);
+}
+.adv-toggle button {
+  background: var(--c-surface);
+  border: 1.5px solid var(--c-border-strong);
+  color: var(--c-ink);
+  font-family: 'Inter', sans-serif;
+  border-radius: 8px;
+}
+.adv-toggle button.active-adv {
+  background: var(--c-success);
+  color: #fff;
+  border-color: var(--c-success);
+}
+.adv-toggle button.active-dis {
+  background: var(--c-danger);
+  color: #fff;
+  border-color: var(--c-danger);
+}
+.dice-option-label {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  color: var(--c-ink-soft);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.65rem;
+}
+.num-dice span {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-weight: 600;
+  color: var(--c-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Roll history: amber highlights instead of burgundy, Fraunces numbers. */
+.roll-history-item {
+  border-bottom: 1px solid var(--c-border);
+  padding: 10px 2px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.82rem;
+  color: var(--c-ink-soft);
+}
+.roll-history-item .roll-dice-type {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  color: var(--c-ink);
+  letter-spacing: -0.005em;
+}
+.roll-history-item .roll-results { color: var(--c-ink-faint); }
+.roll-history-item .roll-total {
+  font-family: 'Fraunces', Georgia, serif;
+  font-variation-settings: "opsz" 144;
+  font-weight: 600;
+  color: var(--c-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Rules Reference (collapsible sections) ---- */
+.rules-view { padding: 18px 16px 28px; }
+.rules-search {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border-strong);
+  color: var(--c-ink);
+  border-radius: 10px;
+  font-family: 'Inter', sans-serif;
+  padding: 11px 14px;
+  min-height: 46px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.rules-search:focus {
+  outline: none;
+  border-color: var(--c-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-primary) 15%, transparent);
+}
+.rules-collapsible-header {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-left: 3px solid var(--c-primary);
+  border-radius: 10px;
+  padding: 12px 14px 12px 15px;
+}
+.rules-collapsible-header h4 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  color: var(--c-ink);
+  letter-spacing: -0.005em;
+  font-size: 0.98rem;
+}
+.rules-collapsible-header .rules-count {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  color: var(--c-ink-faint);
+  font-size: 0.72rem;
+  font-weight: 500;
+  margin-left: 6px;
+}
+.rule-item {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 8px;
+  padding: 11px 13px;
+  margin-bottom: 6px;
+}
+.rule-item h4 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  color: var(--c-ink);
+  letter-spacing: -0.005em;
+  font-size: 0.92rem;
+  margin-bottom: 4px;
+}
+.rule-item p {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.82rem;
+  color: var(--c-ink-soft);
+  line-height: 1.5;
+}
+
+/* ---- Level-up modal: inline burgundy headings → ink ---- */
+/* Many section divs in the level-up flow still use `style="color:var(--burgundy)"`.
+   Rather than rewriting every one, scope an override to inline attributes. */
+.modal div[style*="var(--burgundy)"],
+.modal label[style*="var(--burgundy)"],
+.modal span[style*="var(--burgundy)"] {
+  color: var(--c-ink) !important;
+  font-family: 'Fraunces', Georgia, serif !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.005em !important;
+}
+
 /* Desktop tweaks for the new system */
 @media (min-width: 900px) {
   .characters-list { padding: 24px 0; }
@@ -4039,10 +4198,10 @@ const app = {
         </div>
         <div class="action-row" style="margin-top:4px">
           <button class="btn btn-gold btn-small" onclick="app.levelUp()">${this.icon('arrowUp', 14)} Level Up</button>
-          <button class="btn btn-small" style="background:rgba(0,0,0,0.25);color:#f4e4c1;border-color:rgba(255,255,255,0.1)" onclick="app.navigate('combat')">${this.icon('swords', 14)} Combat</button>
-          ${ch.subclass && this.hasSubclassSwapOption(ch) ? `<button class="btn btn-small" style="background:rgba(0,0,0,0.25);color:#f4e4c1;border-color:rgba(255,255,255,0.1)" onclick="app.changeSubclassModal()" title="Change your subclass (requires GM approval)">${this.icon('refresh', 14)} Change Subclass</button>` : ''}
-          ${ch.rulesVersion !== 'v0.9' ? `<button class="btn btn-small" style="background:rgba(139,26,26,0.55);color:#fff;border-color:rgba(255,255,255,0.15)" onclick="app.migrateToNewRulesModal()" title="Update this character to Core Rules v0.9">${this.icon('sparkle', 14)} Migrate to v0.9</button>` : ''}
-          <button class="btn btn-small ${this.state.editMode ? 'btn-gold' : ''}" ${this.state.editMode ? '' : 'style="background:rgba(0,0,0,0.25);color:#f4e4c1;border-color:rgba(255,255,255,0.1)"'} onclick="app.toggleEditMode()">${this.icon('edit', 14)} ${this.state.editMode ? 'Done' : 'Edit'}</button>
+          <button class="btn btn-secondary btn-small" onclick="app.navigate('combat')">${this.icon('swords', 14)} Combat</button>
+          ${ch.subclass && this.hasSubclassSwapOption(ch) ? `<button class="btn btn-secondary btn-small" onclick="app.changeSubclassModal()" title="Change your subclass (requires GM approval)">${this.icon('refresh', 14)} Change Subclass</button>` : ''}
+          ${ch.rulesVersion !== 'v0.9' ? `<button class="btn btn-danger btn-small" onclick="app.migrateToNewRulesModal()" title="Update this character to Core Rules v0.9">${this.icon('sparkle', 14)} Migrate to v0.9</button>` : ''}
+          <button class="btn btn-small ${this.state.editMode ? 'btn-gold' : 'btn-secondary'}" onclick="app.toggleEditMode()">${this.icon('edit', 14)} ${this.state.editMode ? 'Done' : 'Edit'}</button>
         </div>
         <div class="sheet-details">
           ${ch.height ? 'Height ' + this.esc(ch.height) : ''} ${ch.weight ? '· Weight ' + this.esc(ch.weight) : ''}
