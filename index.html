@@ -4920,12 +4920,11 @@ const app = {
         <div class="sheet-name">${this.esc(ch.name)}</div>
         <div class="sheet-subtitle">${subtitleBits.join(' · ')}</div>
         <span class="ds-pill gold sheet-level-pill" style="background:rgba(201,168,76,0.18);color:#dfc06a">Level ${ch.level || 1}</span>
-        <div class="action-row">
-          <button class="btn btn-gold btn-small" onclick="app.levelUp()">${this.icon('arrowUp', 14)} Level Up</button>
-          <button class="btn btn-secondary btn-small" onclick="app.navigate('combat')">${this.icon('swords', 14)} Combat</button>
-          ${ch.subclass && this.hasSubclassSwapOption(ch) ? `<button class="btn btn-secondary btn-small" onclick="app.changeSubclassModal()" title="Change your subclass (requires GM approval)">${this.icon('refresh', 14)} Change Subclass</button>` : ''}
-          ${ch.rulesVersion !== 'v0.9' ? `<button class="btn btn-danger btn-small" onclick="app.migrateToNewRulesModal()" title="Update this character to Core Rules v0.9">${this.icon('sparkle', 14)} Migrate to v0.9</button>` : ''}
-          <button class="btn btn-small ${this.state.editMode ? 'btn-gold' : 'btn-secondary'}" onclick="app.toggleEditMode()">${this.icon('edit', 14)} ${this.state.editMode ? 'Done' : 'Edit'}</button>
+        <div class="action-row" style="display:flex;gap:8px;justify-content:center;align-items:center">
+          <button class="btn btn-gold btn-small" style="flex:1;max-width:220px" onclick="app.levelUp()">${this.icon('arrowUp', 14)} Level Up</button>
+          <button class="btn btn-secondary btn-small" style="width:42px;padding:0;flex-shrink:0" title="More actions" onclick="app.sheetActionsMenu()">
+            <span style="display:inline-block;letter-spacing:2px;font-weight:700;font-size:1.1rem;line-height:1">⋯</span>
+          </button>
         </div>
         <div class="sheet-details">
           ${ch.height ? 'Height ' + this.esc(ch.height) : ''} ${ch.weight ? '· Weight ' + this.esc(ch.weight) : ''}
@@ -8618,6 +8617,45 @@ const app = {
   toggleEditMode() {
     this.state.editMode = !this.state.editMode;
     this.render();
+  },
+
+  // Secondary-action menu for the character sheet header. Called from the
+  // small "⋯" button next to Level Up. Lists Edit toggle, Change Subclass,
+  // Migrate to v0.9 (when applicable), and the destructive Delete option.
+  sheetActionsMenu() {
+    const ch = this.getChar();
+    if (!ch) return;
+    const canSwap = ch.subclass && this.hasSubclassSwapOption(ch);
+    const needsMigrate = ch.rulesVersion !== 'v0.9';
+    const editLabel = this.state.editMode ? 'Done Editing' : 'Edit Character';
+    const editIcon = this.icon('edit', 16);
+    const rows = [];
+    rows.push(`<button class="btn btn-secondary btn-block" style="justify-content:flex-start;gap:12px;text-align:left" onclick="app.closeModal();app.toggleEditMode()">
+      ${editIcon} ${editLabel}
+    </button>`);
+    if (canSwap) {
+      rows.push(`<button class="btn btn-secondary btn-block" style="justify-content:flex-start;gap:12px;text-align:left" onclick="app.closeModal();app.changeSubclassModal()">
+        ${this.icon('refresh', 16)} Change Subclass
+      </button>`);
+    }
+    if (needsMigrate) {
+      rows.push(`<button class="btn btn-danger btn-block" style="justify-content:flex-start;gap:12px;text-align:left" onclick="app.closeModal();app.migrateToNewRulesModal()">
+        ${this.icon('sparkle', 16)} Migrate to v0.9
+      </button>`);
+    }
+    rows.push(`<div style="height:1px;background:var(--c-border);margin:4px 0"></div>`);
+    rows.push(`<button class="btn btn-block" style="justify-content:flex-start;gap:12px;text-align:left;background:transparent;color:var(--c-danger);border:1px solid var(--c-border)" onclick="app.closeModal();app.deleteCharacterFromSheet()">
+      ${this.icon('close', 16)} Delete Character
+    </button>`);
+    const body = `
+      <h3>Actions</h3>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        ${rows.join('')}
+      </div>
+      <div class="modal-buttons" style="margin-top:14px">
+        <button class="btn btn-secondary btn-block" onclick="app.closeModal()">Cancel</button>
+      </div>`;
+    this.showModal(body);
   },
 
   // Sub-tab within the character sheet. Persists in state (not localStorage)
