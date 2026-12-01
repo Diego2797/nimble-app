@@ -4476,8 +4476,12 @@ const app = {
     // if missing, and replace the old static L1 "Afflictions" description so it
     // doesn't go stale after a swap.
     (this.state.characters || []).forEach(c => {
-      if (c.className !== 'Hexbinder') return;
-      this._hexbinderMigrate(c);
+      if (c.className === 'Hexbinder') this._hexbinderMigrate(c);
+      // Silent v0.9 migration — any char without rulesVersion === 'v0.9'
+      // gets the deltas applied (spell renames, inventory renames, weapon
+      // rebalances, maxWounds = 6) and the version stamp, so the "Migrate
+      // to v0.9" entry in the sheet actions menu stops showing up.
+      if (c.rulesVersion !== 'v0.9') this._applyV09Migration(c);
     });
     try {
       const data = localStorage.getItem(CAMPAIGNS_KEY);
@@ -7975,48 +7979,53 @@ const app = {
     return items;
   },
 
-  confirmMigrateToNewRules() {
-    const ch = this.getChar();
-    if (!ch) return;
-
-    const patch = { rulesVersion: 'v0.9' };
+  // Pure migration — applies the v0.9 deltas directly to the passed character
+  // object. Returns true if anything changed. Used both by the manual
+  // migrate modal and by the silent load-time migration.
+  _applyV09Migration(ch) {
+    if (!ch || ch.rulesVersion === 'v0.9') return false;
+    let changed = false;
 
     // Baseline max Wounds = 6 (v0.9). Class/background bonuses stack on top via
     // getBonusWounds; we only touch the stored value if it was left blank or
     // pointing at a legacy default.
     if (!ch.bonusWoundsFromClass && (ch.maxWounds === undefined || ch.maxWounds === null || ch.maxWounds === 0)) {
-      patch.maxWounds = 6;
+      ch.maxWounds = 6;
+      changed = true;
     }
 
-    // Apply spell renames (Greater Shadow → null = drop the entry)
-    // and refresh spells whose stat block changed (Lifebinding Spirit) by dropping the stale entry.
-    // autoLoadSpells (invoked next render / next combat / next level-up) then re-adds the fresh data.
+    // Apply spell renames (Greater Shadow → null = drop the entry) and refresh
+    // spells whose stat block changed (Lifebinding Spirit) by dropping the
+    // stale entry; autoLoadSpells repopulates the fresh data.
     if (Array.isArray(ch.spells)) {
       const renames = this._v0_9_SPELL_RENAMES;
       const refresh = this._v0_9_SPELL_REFRESH;
-      patch.spells = ch.spells.reduce((out, sp) => {
+      const nextSpells = ch.spells.reduce((out, sp) => {
         if (Object.prototype.hasOwnProperty.call(renames, sp.name)) {
           const target = renames[sp.name];
-          if (target === null) return out; // dropped
+          if (target === null) return out;
           out.push({ ...sp, name: target });
         } else if (refresh.includes(sp.name)) {
-          // Drop the stale entry — the fresh cantrip will auto-load
           return out;
         } else {
           out.push(sp);
         }
         return out;
       }, []);
-      // Re-run autoLoadSpells so Lifebinding Spirit (now a cantrip) is repopulated immediately
-      if (refresh.some(name => (ch.spells || []).some(sp => sp.name === name))) {
-        const tempChar = { ...ch, spells: patch.spells };
-        patch.spells = this.autoLoadSpells(tempChar);
+      // Re-run autoLoadSpells if any refreshed spell was present
+      let finalSpells = nextSpells;
+      if (refresh.some(name => ch.spells.some(sp => sp.name === name))) {
+        finalSpells = this.autoLoadSpells({ ...ch, spells: nextSpells });
+      }
+      if (JSON.stringify(finalSpells) !== JSON.stringify(ch.spells)) {
+        ch.spells = finalSpells;
+        changed = true;
       }
     }
 
     // Apply inventory renames and weapon damage refresh
     if (Array.isArray(ch.inventory)) {
-      patch.inventory = ch.inventory.map(it => {
+      const nextInv = ch.inventory.map(it => {
         let next = it;
         if (Object.prototype.hasOwnProperty.call(this._v0_9_ITEM_RENAMES, next.name)) {
           next = { ...next, name: this._v0_9_ITEM_RENAMES[next.name] };
@@ -8029,9 +8038,21 @@ const app = {
         }
         return next;
       });
+      if (JSON.stringify(nextInv) !== JSON.stringify(ch.inventory)) {
+        ch.inventory = nextInv;
+        changed = true;
+      }
     }
 
-    this.updateChar(patch);
+    ch.rulesVersion = 'v0.9';
+    return changed || true; // always mark changed so the stamp persists
+  },
+
+  confirmMigrateToNewRules() {
+    const ch = this.getChar();
+    if (!ch) return;
+    this._applyV09Migration(ch);
+    this.save();
     this.closeModal();
     this.toast('Migrated to Core Rules v0.9');
     this.render();
@@ -8649,22 +8670,27 @@ const app = {
     const editLabel = this.state.editMode ? 'Done Editing' : 'Edit Character';
     const editIcon = this.icon('edit', 16);
     const rows = [];
-    // Primary: Level Up (gold, stays visually dominant)
-    rows.push(`<button class="btn btn-gold btn-block" style="justify-content:flex-start;gap:12px;text-align:left" onclick="app.closeModal();app.levelUp()">
-      ${this.icon('arrowUp', 16)} Level Up
-    </button>`);
+    const inEdit = this.state.editMode;
+    // Edit Character / Done Editing — always visible
     rows.push(`<button class="btn btn-secondary btn-block" style="justify-content:flex-start;gap:12px;text-align:left" onclick="app.closeModal();app.toggleEditMode()">
       ${editIcon} ${editLabel}
     </button>`);
-    if (canSwap) {
-      rows.push(`<button class="btn btn-secondary btn-block" style="justify-content:flex-start;gap:12px;text-align:left" onclick="app.closeModal();app.changeSubclassModal()">
-        ${this.icon('refresh', 16)} Change Subclass
+    // Level Up + Change Subclass only surface INSIDE edit mode — they modify
+    // the character and shouldn't be one tap away when just viewing the sheet.
+    if (inEdit) {
+      rows.push(`<button class="btn btn-gold btn-block" style="justify-content:flex-start;gap:12px;text-align:left" onclick="app.closeModal();app.levelUp()">
+        ${this.icon('arrowUp', 16)} Level Up
       </button>`);
-    }
-    if (needsMigrate) {
-      rows.push(`<button class="btn btn-danger btn-block" style="justify-content:flex-start;gap:12px;text-align:left" onclick="app.closeModal();app.migrateToNewRulesModal()">
-        ${this.icon('sparkle', 16)} Migrate to v0.9
-      </button>`);
+      if (canSwap) {
+        rows.push(`<button class="btn btn-secondary btn-block" style="justify-content:flex-start;gap:12px;text-align:left" onclick="app.closeModal();app.changeSubclassModal()">
+          ${this.icon('refresh', 16)} Change Subclass
+        </button>`);
+      }
+      if (needsMigrate) {
+        rows.push(`<button class="btn btn-danger btn-block" style="justify-content:flex-start;gap:12px;text-align:left" onclick="app.closeModal();app.migrateToNewRulesModal()">
+          ${this.icon('sparkle', 16)} Migrate to v0.9
+        </button>`);
+      }
     }
     rows.push(`<div style="height:1px;background:var(--c-border);margin:4px 0"></div>`);
     rows.push(`<button class="btn btn-block" style="justify-content:flex-start;gap:12px;text-align:left;background:transparent;color:var(--c-danger);border:1px solid var(--c-border)" onclick="app.closeModal();app.deleteCharacterFromSheet()">
@@ -13730,7 +13756,10 @@ const app = {
     try {
       // Same Hexbinder migration as in load() — a char synced from an older
       // device won't have the initial Withered + Frenzied picks.
-      (remoteChars || []).forEach(c => this._hexbinderMigrate(c));
+      (remoteChars || []).forEach(c => {
+        this._hexbinderMigrate(c);
+        if (c.rulesVersion !== 'v0.9') this._applyV09Migration(c);
+      });
       this.state.characters = remoteChars;
       // If the currently selected char was deleted remotely, deselect
       if (this.state.selectedCharacterId && !remoteChars.find(c => c.id === this.state.selectedCharacterId)) {
