@@ -4146,8 +4146,12 @@ h1, h2, h3, h4 {
     <symbol id="shape-heart" viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet">
       <path d="M24 44 C 10 34, 3 24, 3 15 C 3 8, 8 3, 14 3 C 18 3, 22 6, 24 10 C 26 6, 30 3, 34 3 C 40 3, 45 8, 45 15 C 45 24, 38 34, 24 44 Z"/>
     </symbol>
+    <!-- Stopwatch (for initiative): clock face with a crown button on top -->
     <symbol id="shape-bolt" viewBox="0 0 48 52" preserveAspectRatio="xMidYMid meet">
-      <path d="M30 3 L10 28 L22 28 L18 49 L38 24 L26 24 L30 3 Z"/>
+      <path d="M24 46 A 18 18 0 1 1 24 10 A 18 18 0 1 1 24 46 Z"/>
+      <path d="M20 3 L28 3 L28 7 L20 7 Z"/>
+      <path d="M24 7 L24 10"/>
+      <path d="M38 13 L41 10"/>
     </symbol>
     <symbol id="shape-dice" viewBox="0 0 48 52" preserveAspectRatio="xMidYMid meet">
       <path d="M24 3 L44 16 L44 36 L24 49 L4 36 L4 16 Z"/>
@@ -5079,7 +5083,7 @@ const app = {
             <svg class="ico-shape" viewBox="0 0 48 52"><use href="#shape-dice"/></svg>
             <span class="ico-value" style="font-size:0.95rem">${currentHitDice}/${maxHitDice}</span>
           </div>
-          <span class="combat-ico-label">Hit Dice <span style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--c-ink-faint);letter-spacing:0;font-weight:500">${this.esc(ch.hitDice || 'd8')}</span></span>
+          <span class="combat-ico-label">Hit Dice <span style="font-family:'JetBrains Mono',monospace;font-size:0.9rem;color:var(--c-danger);font-weight:700;margin-left:4px;letter-spacing:0">${this.esc(ch.hitDice || 'd8')}</span></span>
         </div>
       </div>`;
 
