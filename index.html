@@ -571,104 +571,117 @@ h3 { font-size: 1.1rem; }
 .stat-save .adv { color: var(--stat-c); }
 .stat-save .dis { color: var(--c-danger); }
 
-/* HP & Resource Trackers */
+/* HP & Resource Trackers (Códice) */
 .tracker-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 8px;
+  margin-bottom: 8px;
 }
 
 .tracker-label {
-  font-size: 0.8rem;
-  font-weight: bold;
-  min-width: 60px;
-  color: var(--ink);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  min-width: 58px;
+  color: var(--c-ink-soft);
 }
 
 .tracker-controls {
   display: flex;
   align-items: center;
   gap: 4px;
+  margin-left: auto;
 }
 
 .tracker-btn {
   width: 28px;
   height: 28px;
-  border-radius: 50%;
-  border: 2px solid var(--leather);
-  background: var(--parchment-dark);
-  color: var(--ink);
-  font-size: 0.85rem;
+  border-radius: 7px;
+  border: 1px solid var(--c-border-strong);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font-size: 0.9rem;
+  font-weight: 600;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.1s;
+  transition: transform 0.1s, background 0.15s;
 }
-.tracker-btn:active { transform: scale(0.9); }
-.tracker-btn.minus { background: var(--burgundy); color: var(--parchment); border-color: var(--burgundy-dark); }
-.tracker-btn.plus { background: var(--success); color: var(--parchment); border-color: #1e4a1a; }
+.tracker-btn:active { transform: scale(0.92); }
+.tracker-btn.minus { background: var(--c-danger); color: var(--c-surface); border-color: var(--c-danger); }
+.tracker-btn.plus { background: var(--c-success); color: var(--c-surface); border-color: var(--c-success); }
 
 .tracker-value {
+  font-family: 'Fraunces', Georgia, serif;
+  font-variation-settings: "opsz" 144;
   font-size: 1.1rem;
-  font-family: Georgia, serif;
-  font-weight: bold;
-  min-width: 60px;
+  font-weight: 600;
+  min-width: 56px;
   text-align: center;
-  color: var(--gold);
+  color: var(--c-ink);
+  font-variant-numeric: tabular-nums;
 }
-.tracker-value.tappable { cursor: pointer; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
-.adjust-row { display: flex; align-items: center; gap: 6px; }
+.tracker-value.tappable { cursor: pointer; text-decoration: underline; text-decoration-style: dotted; text-decoration-color: var(--c-ink-faint); text-underline-offset: 3px; }
+.adjust-row { display: flex; align-items: center; gap: 6px; margin-left: auto; }
 .adjust-row input {
-  width: 60px; padding: 4px 6px; font-size: 1rem; text-align: center;
-  border: 2px solid var(--gold); border-radius: 6px; background: var(--parchment);
-  font-family: Georgia, serif; color: var(--ink);
+  width: 60px; padding: 5px 6px; font-size: 0.95rem; text-align: center;
+  border: 1px solid var(--c-border-strong); border-radius: 7px; background: var(--c-surface);
+  font-family: 'JetBrains Mono', ui-monospace, monospace; color: var(--c-ink);
 }
 .adjust-row button {
-  padding: 4px 10px; font-size: 0.75rem; border-radius: 6px; border: none; cursor: pointer;
-  font-weight: bold;
+  padding: 5px 10px; font-size: 0.78rem; border-radius: 7px; border: 1px solid transparent;
+  font-family: 'Inter', sans-serif; font-weight: 600; cursor: pointer;
 }
-.adjust-row .adj-apply { background: var(--success); color: var(--parchment); }
-.adjust-row .adj-minus { background: var(--burgundy); color: var(--parchment); min-width: 36px; font-size: 1rem; }
-.adjust-row .adj-plus { background: var(--success); color: var(--parchment); min-width: 36px; font-size: 1rem; }
-.adjust-row .adj-cancel { background: var(--parchment-dark); color: var(--ink); border: 1px solid var(--parchment-edge); }
+.adjust-row .adj-apply { background: var(--c-success); color: var(--c-surface); }
+.adjust-row .adj-minus { background: var(--c-danger); color: var(--c-surface); min-width: 36px; font-size: 1rem; }
+.adjust-row .adj-plus { background: var(--c-success); color: var(--c-surface); min-width: 36px; font-size: 1rem; }
+.adjust-row .adj-cancel { background: var(--c-surface); color: var(--c-ink-soft); border-color: var(--c-border-strong); }
 
-/* Wounds */
+/* Wounds (Códice) — kept as circles for now; hex can come in Phase 2.5 */
 .wounds-row {
   display: flex;
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
+  margin-left: auto;
 }
 
 .wound-circle {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  border: 2px solid var(--leather);
-  background: var(--parchment);
+  border: 1.5px solid var(--c-border-strong);
+  background: var(--c-surface);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
+  color: var(--c-ink-faint);
   transition: transform 0.1s, background 0.2s;
 }
-.wound-circle:active { transform: scale(0.9); }
-.wound-circle.filled { background: var(--burgundy); color: var(--parchment); }
-.wound-circle.death { border-color: var(--danger); }
-.wound-circle.death.filled { background: #4a0e0e; }
+.wound-circle:active { transform: scale(0.92); }
+.wound-circle.filled { background: var(--c-danger); color: var(--c-surface); border-color: var(--c-danger); }
+.wound-circle.death { border-color: var(--c-danger); }
+.wound-circle.death.filled { background: #6a1818; border-color: #6a1818; }
 .wound-circle.bonus {
   border-style: dashed;
-  border-color: var(--gold);
-  opacity: 0.55;
+  border-color: var(--c-primary);
+  opacity: 0.6;
   background: transparent;
 }
-.wound-circle.bonus.filled { background: rgba(139, 26, 26, 0.55); opacity: 0.85; }
-.wound-circle.bonus.death { border-color: var(--danger); border-style: dashed; }
+.wound-circle.bonus.filled { background: rgba(143, 42, 42, 0.5); opacity: 0.9; }
+.wound-circle.bonus.death { border-color: var(--c-danger); border-style: dashed; }
 
-/* Skills Grid */
+/* Skills Grid (Códice) */
 .skills-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -679,98 +692,154 @@ h3 { font-size: 1.1rem; }
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 10px;
-  background: var(--parchment);
-  border: 1px solid var(--parchment-edge);
-  border-radius: 6px;
+  padding: 9px 11px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 7px;
   cursor: pointer;
-  transition: transform 0.1s;
+  transition: transform 0.1s, background 0.15s;
   min-height: 44px;
 }
-.skill-item:active { transform: scale(0.96); background: var(--parchment-dark); }
+.skill-item:active { transform: scale(0.97); background: var(--c-surface-2); }
 
-.skill-name { font-size: 0.75rem; font-weight: bold; }
-.skill-stat { font-size: 0.6rem; color: var(--ink-light); }
+.skill-name {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--c-ink);
+  letter-spacing: -0.005em;
+}
+.skill-stat {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.6rem;
+  font-weight: 500;
+  color: var(--c-ink-faint);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
 .skill-bonus {
-  font-size: 1rem;
-  font-weight: bold;
-  color: var(--gold);
-  font-family: Georgia, serif;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--c-primary);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
 }
 
-/* Abilities / Collapsible */
+/* ============================================================
+   ABILITIES & SPELLS (Códice)
+   White surface cards with a class-primary left stripe. Fraunces
+   for names, Inter for meta. Collapsible via tap on the header.
+   ============================================================ */
 .collapsible-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   cursor: pointer;
-  padding: 10px 12px;
-  background: var(--parchment);
-  border: 1px solid var(--parchment-edge);
-  border-radius: 6px;
-  margin-bottom: 4px;
-  min-height: 44px;
-  transition: transform 0.1s;
+  padding: 11px 12px 11px 14px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-left: 3px solid var(--c-primary);
+  border-radius: 8px;
+  margin-bottom: 6px;
+  min-height: 46px;
+  transition: transform 0.1s, border-color 0.15s, box-shadow 0.15s;
 }
-.collapsible-header:active { transform: scale(0.98); }
-.collapsible-header h4 { font-size: 0.9rem; }
-.collapsible-arrow { transition: transform 0.2s; }
-.collapsible-header.open .collapsible-arrow { transform: rotate(180deg); }
+.collapsible-header:active { transform: scale(0.985); }
+.collapsible-header h4 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: -0.005em;
+  color: var(--c-ink);
+  line-height: 1.2;
+}
+.collapsible-arrow {
+  transition: transform 0.2s;
+  color: var(--c-ink-faint);
+  flex-shrink: 0;
+}
+.collapsible-header.open {
+  border-color: var(--c-border-strong);
+  border-left-color: var(--c-primary);
+  box-shadow: 0 1px 2px var(--shadow);
+}
+.collapsible-header.open .collapsible-arrow { transform: rotate(180deg); color: var(--c-primary); }
 
 .collapsible-body {
   display: none;
-  padding: 8px 12px;
-  font-size: 0.85rem;
-  line-height: 1.5;
-  color: var(--ink-light);
-  border-left: 3px solid var(--gold);
-  margin: 0 0 8px 12px;
+  padding: 10px 14px 14px;
+  margin: -4px 0 8px 0;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--c-ink-soft);
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-border);
+  border-top: none;
+  border-radius: 0 0 8px 8px;
 }
 .collapsible-body.open { display: block; animation: fadeIn 0.2s; }
 
-/* Ability group sub-headers (Active / Passive / Reference) */
+/* Ability group sub-headers (Active / Passive / Reference) — now hairline Inter caps */
 .ability-group-header {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.85rem;
-  font-family: Georgia, serif;
-  color: var(--burgundy);
-  font-weight: bold;
-  margin: 14px 0 6px;
-  padding: 4px 6px 4px 0;
-  border-bottom: 1px dashed var(--parchment-edge);
+  gap: 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--c-ink-soft);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin: 18px 0 8px;
+  padding: 0 2px;
 }
-.ability-group-header .ability-group-icon { font-size: 0.9rem; }
-.ability-group-header .ability-group-count { font-size: 0.7rem; color: var(--ink-light); font-weight: normal; margin-left: 4px; }
+.ability-group-header .ability-group-icon { font-size: 0.85rem; color: var(--c-primary); }
+.ability-group-header .ability-group-count {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.68rem;
+  color: var(--c-ink-faint);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  margin-left: auto;
+  text-transform: none;
+}
 .ability-group-header.ref-collapsible { cursor: pointer; }
 .ability-group-header.ref-collapsible.open .collapsible-arrow { transform: rotate(180deg); }
-.ability-group-header.ref-collapsible + .collapsible-body { display: none; margin: 0; padding: 0; border-left: none; }
-.ability-group-header.ref-collapsible.open + .collapsible-body { display: block; }
+.ability-group-header.ref-collapsible + .collapsible-body { display: none; margin: 0; padding: 0; border: none; background: transparent; }
+.ability-group-header.ref-collapsible.open + .collapsible-body { display: block; padding-top: 2px; }
 
-/* Spell modifier sub-notes */
+/* Spell modifier sub-notes (passive abilities that enhance a specific spell) */
 .spell-modifier-note {
-  margin-top: 6px;
-  padding: 6px 8px;
-  background: rgba(201, 168, 76, 0.15);
-  border-left: 3px solid var(--gold);
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: var(--c-primary-soft);
+  border-left: 3px solid var(--c-primary);
   border-radius: 4px;
-  font-size: 0.7rem;
-  color: var(--ink);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.75rem;
+  color: var(--c-ink-soft);
+  line-height: 1.45;
 }
 .spell-modifier-note .modifier-name {
-  font-weight: bold;
-  color: var(--burgundy);
+  font-weight: 700;
+  color: var(--c-ink);
   margin-bottom: 2px;
   display: block;
+  font-size: 0.78rem;
+  letter-spacing: 0.01em;
 }
 
-/* Spells */
+/* Spells — tier label + per-school groupings */
 .spell-tier-title {
-  font-size: 0.85rem;
-  color: var(--burgundy);
-  font-family: Georgia, serif;
-  margin: 12px 0 6px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--c-ink-soft);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin: 14px 0 6px;
   padding-left: 4px;
 }
 .spell-school-header {
@@ -778,52 +847,112 @@ h3 { font-size: 1.1rem; }
   align-items: center;
   justify-content: space-between;
   cursor: pointer;
-  padding: 8px 12px;
-  background: var(--parchment);
-  border: 1px solid var(--parchment-edge);
-  border-radius: 6px;
+  padding: 10px 12px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 8px;
   margin-bottom: 4px;
-  min-height: 40px;
-  transition: transform 0.1s;
+  min-height: 42px;
+  transition: transform 0.1s, box-shadow 0.15s;
 }
-.spell-school-header:active { transform: scale(0.98); }
-.spell-school-header h4 { font-size: 0.85rem; margin: 0; }
-.spell-school-header.open .collapsible-arrow { transform: rotate(180deg); }
-.spell-school-header .spell-count { font-size: 0.7rem; color: var(--ink-light); margin-left: 6px; }
+.spell-school-header:active { transform: scale(0.985); }
+.spell-school-header h4 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--c-ink);
+  margin: 0;
+  letter-spacing: -0.005em;
+}
+.spell-school-header.open {
+  border-color: var(--c-border-strong);
+  box-shadow: 0 1px 2px var(--shadow);
+}
+.spell-school-header.open .collapsible-arrow { transform: rotate(180deg); color: var(--c-primary); }
+.spell-school-header .spell-count {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.7rem;
+  color: var(--c-ink-faint);
+  margin-left: 6px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
 .spell-school-body {
   display: none;
-  padding: 4px 0 4px 8px;
-  margin: 0 0 8px 0;
-  border-left: 3px solid var(--gold);
+  padding: 6px 0 4px 0;
+  margin: -2px 0 10px 0;
 }
 .spell-school-body.open { display: block; animation: fadeIn 0.2s; }
 
-.spell-card {
-  padding: 10px;
-  background: var(--parchment);
-  border: 1px solid var(--parchment-edge);
-  border-radius: 6px;
-  margin-bottom: 6px;
+/* Per-school color dot in the header (set via inline style from render code
+   OR via a classname — kept as a legacy entrypoint for future use). */
+.spell-school-dot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  margin-right: 8px;
+  vertical-align: baseline;
 }
-.spell-card h4 { font-size: 0.85rem; color: var(--burgundy); margin-bottom: 4px; }
-.spell-meta { font-size: 0.7rem; color: var(--ink-light); margin-bottom: 4px; }
-.spell-desc { font-size: 0.8rem; line-height: 1.4; }
 
-/* Equipment */
+.spell-card {
+  padding: 11px 13px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-left: 3px solid var(--c-primary);
+  border-radius: 7px;
+  margin-bottom: 6px;
+  font-family: 'Inter', sans-serif;
+}
+.spell-card h4 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  font-size: 0.98rem;
+  color: var(--c-ink);
+  margin-bottom: 4px;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+.spell-meta {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.7rem;
+  color: var(--c-ink-soft);
+  margin-bottom: 5px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+.spell-desc {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--c-ink-soft);
+}
+
+/* Equipment (Códice) */
 .inventory-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 10px;
-  background: var(--parchment);
-  border: 1px solid var(--parchment-edge);
-  border-radius: 6px;
-  margin-bottom: 4px;
-  min-height: 40px;
+  padding: 10px 12px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 7px;
+  margin-bottom: 5px;
+  min-height: 42px;
 }
 
-.inventory-item .item-name { font-size: 0.85rem; flex: 1; }
-.inventory-item .item-slots { font-size: 0.7rem; color: var(--ink-light); margin-right: 8px; }
+.inventory-item .item-name {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--c-ink);
+  flex: 1;
+}
+.inventory-item .item-slots {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.7rem;
+  color: var(--c-ink-faint);
+  margin-right: 8px;
+  letter-spacing: 0.02em;
+}
 
 .inventory-add {
   display: flex;
@@ -832,30 +961,32 @@ h3 { font-size: 1.1rem; }
 }
 .inventory-add input {
   flex: 1;
-  padding: 8px 12px;
-  border: 2px solid var(--parchment-edge);
-  border-radius: 6px;
-  font-size: 0.85rem;
-  background: var(--parchment);
-  color: var(--ink);
+  padding: 10px 12px;
+  border: 1px solid var(--c-border-strong);
+  border-radius: 7px;
+  font-size: 0.86rem;
+  font-family: 'Inter', sans-serif;
+  background: var(--c-surface);
+  color: var(--c-ink);
   min-height: 44px;
 }
-.inventory-add input::placeholder { color: var(--parchment-edge); }
+.inventory-add input::placeholder { color: var(--c-ink-faint); }
 
 /* Notes textarea */
 .notes-area {
   width: 100%;
   min-height: 120px;
   padding: 12px;
-  border: 2px solid var(--parchment-edge);
+  border: 1px solid var(--c-border-strong);
   border-radius: 8px;
-  font-size: 0.85rem;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background: var(--parchment);
-  color: var(--ink);
+  font-size: 0.88rem;
+  font-family: 'Inter', sans-serif;
+  background: var(--c-surface);
+  color: var(--c-ink);
   resize: vertical;
-  line-height: 1.5;
+  line-height: 1.55;
 }
+.notes-area:focus { outline: 2px solid var(--c-primary); outline-offset: -2px; border-color: var(--c-primary); }
 
 /* ============================================================
    COMBAT TRACKER
