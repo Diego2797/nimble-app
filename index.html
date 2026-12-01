@@ -3849,12 +3849,13 @@ h1, h2, h3, h4 {
   position: relative;
   z-index: 2;
 }
-.skill-cell-compact.stat-str .skill-bonus.pos { color: var(--c-str); }
-.skill-cell-compact.stat-dex .skill-bonus.pos { color: var(--c-dex); }
-.skill-cell-compact.stat-int .skill-bonus.pos { color: var(--c-int); }
-.skill-cell-compact.stat-wil .skill-bonus.pos { color: var(--c-wil); }
-.skill-cell-compact .skill-bonus.neg { color: var(--c-danger); }
-.skill-cell-compact .skill-bonus.zero { color: var(--c-ink-faint); }
+/* All skill bonuses render in ink, regardless of sign — easier to read
+   against the colored box borders. !important beats the ds-block legacy
+   .skill-bonus rule that was forcing them to amber. */
+.skill-cell-compact .skill-bonus,
+.skill-cell-compact .skill-bonus.pos,
+.skill-cell-compact .skill-bonus.neg,
+.skill-cell-compact .skill-bonus.zero { color: var(--c-ink) !important; }
 .skill-cell-compact .skill-name-below {
   font-family: 'Caveat', cursive;
   font-weight: 600;
@@ -5119,14 +5120,11 @@ const app = {
       </div>
       ${armorInfo.isAuto ? `<div style="font-size:0.65rem;color:var(--c-ink-faint);text-align:center;margin:4px 0 8px">Armor: ${armorInfo.breakdown.map(b => this.esc(b)).join(' · ')}</div>` : ''}`;
 
-    // Generic Pick Sections — renders each class pick-array (Afflictions,
-    // Mystic Marks, Lesser/Greater Invocations, Sacred Graces, Thrill of the
-    // Hunt, Commander's Orders, Combat Tactics, Savage Arsenal, Fighting
-    // Styles, Underhanded Abilities, Martial Arts, Chimeric Boons, Lyrical
-    // Weaponry, Spellshaper, Familiar Boons, etc.) as cards with an
-    // origin pill (INITIAL / LVL N / SUBCLASS). Levels are read directly
-    // from classData.levels by matching feature-name patterns.
-    html += this._renderAllPickSections(ch, classData, data, stats);
+    // Class pick sections (Afflictions, Mystic Marks, Invocations, Sacred
+    // Graces, Thrill of the Hunt, Commander's Orders, etc.) render as
+    // cards further down — they're reference material, so Skills (which
+    // get tapped constantly) come first.
+    const picksHtml = this._renderAllPickSections(ch, classData, data, stats);
 
     // Skills — compact hand-drawn chips, 5-col grid ordered by stat.
     // Each chip: stat icon stamp + Fraunces bonus centered + Caveat name below.
@@ -5177,6 +5175,9 @@ const app = {
       });
       html += '</div>';
     }
+
+    // Now append the pick sections (Afflictions, Mystic Marks, etc.)
+    html += picksHtml;
 
     } // ====== END GENERAL TAB ======
 
