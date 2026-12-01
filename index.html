@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nimble">
-<meta name="theme-color" content="#3d2b1f">
+<meta name="theme-color" content="#f1e8d0">
 <meta name="description" content="Nimble TTRPG Companion App">
 <title>Nimble Companion</title>
 <link rel="manifest" href="manifest.json">
@@ -17,10 +17,13 @@
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 
-<!-- Fonts: Inter for UI (clean modern sans), Cinzel for character names / titles (fantasy serif). -->
+<!-- Fonts (Códice direction):
+     Inter for body and UI,
+     Fraunces (variable serif) for character names, section titles, large numerals,
+     JetBrains Mono for stat numbers and meta. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
 <!-- Firebase SDK (loaded as ES modules from Google CDN).
      Exposes a handful of helpers via window.firebaseSync so the main (non-module)
@@ -68,22 +71,62 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --parchment: #f4e4c1;
-  --parchment-dark: #e8d5a8;
-  --parchment-edge: #d4be8a;
-  --ink: #3d2b1f;
-  --ink-light: #5a4234;
-  --burgundy: #8b1a1a;
-  --burgundy-dark: #6e1515;
-  --burgundy-light: #a52a2a;
-  --gold: #c9a84c;
-  --gold-light: #dfc06a;
-  --leather: #5c3d2e;
-  --leather-dark: #3d2b1f;
-  --success: #2d5a27;
-  --danger: #8b1a1a;
-  --white: #faf6ee;
-  --shadow: rgba(61, 43, 31, 0.3);
+  /* --------------------------------------------------------------
+     Códice tokens (new direction). Everything downstream references
+     these by role — change them here to retheme the whole app.
+     -------------------------------------------------------------- */
+  --c-bg:              #f1e8d0;   /* page background (warm bone) */
+  --c-surface:         #ffffff;   /* cards, buttons */
+  --c-surface-2:       #faf6ec;   /* subtle nested surfaces */
+  --c-surface-3:       #f1e8d0;   /* elevation inverse / sunken */
+  --c-border:          #e2d9bf;   /* soft hairline */
+  --c-border-strong:   #c9bea0;   /* stronger hairline */
+  --c-ink:             #1f1810;   /* primary text */
+  --c-ink-soft:        #5d5241;   /* secondary text */
+  --c-ink-faint:       #a09578;   /* caption / faint */
+
+  /* Stat palette — propagates to the whole UI via component rules. */
+  --c-str:             #9a3c2a;   /* rust */
+  --c-dex:             #4a6b2e;   /* forest */
+  --c-int:             #2a4a7a;   /* navy */
+  --c-wil:             #b68524;   /* amber */
+  --c-str-soft:        #f0d8ce;
+  --c-dex-soft:        #d8e2ca;
+  --c-int-soft:        #d0dae8;
+  --c-wil-soft:        #f1e2b3;
+
+  /* Semantic. */
+  --c-danger:          #8f2a2a;   /* HP depletion / destructive action */
+  --c-success:         #4a6b2e;   /* same as DEX forest */
+  --c-warn:            #b68524;   /* same as WIL amber */
+
+  /* Class accent — overridable per character via data attribute later.
+     Default to the Hexbinder key stat (WIL). */
+  --c-primary:         var(--c-wil);
+  --c-secondary:       var(--c-int);
+  --c-primary-soft:    var(--c-wil-soft);
+
+  /* --------------------------------------------------------------
+     Legacy token aliases. Everything in the app that still reads
+     --parchment, --ink, --burgundy, --gold etc. gets the new values
+     for free through these.
+     -------------------------------------------------------------- */
+  --parchment:         var(--c-surface);
+  --parchment-dark:    var(--c-surface-2);
+  --parchment-edge:    var(--c-border);
+  --ink:               var(--c-ink);
+  --ink-light:         var(--c-ink-soft);
+  --burgundy:          var(--c-danger);
+  --burgundy-dark:     #6a1818;
+  --burgundy-light:    #b64848;
+  --gold:              var(--c-wil);
+  --gold-light:        #d8a940;
+  --leather:           var(--c-ink-soft);
+  --leather-dark:      var(--c-bg);        /* body bg — was dark brown, now bone */
+  --success:           var(--c-success);
+  --danger:            var(--c-danger);
+  --white:             var(--c-surface);
+  --shadow:            rgba(31, 24, 16, 0.14);
   --tab-height: 60px;
   --header-height: 50px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -92,28 +135,32 @@
 html, body {
   height: 100%;
   overflow: hidden;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  color: var(--ink);
-  background: var(--leather-dark);
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--c-ink);
+  background: var(--c-bg);
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
   touch-action: manipulation;
 }
 
-/* Parchment texture via CSS */
+/* Page surface (replaces the parchment texture for the Códice direction).
+   Clean warm bone with a very subtle radial breath so it doesn't feel flat. */
 .parchment-bg {
   background:
-    radial-gradient(ellipse at 20% 50%, rgba(139, 26, 26, 0.03) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 20%, rgba(201, 168, 76, 0.05) 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 80%, rgba(92, 61, 46, 0.04) 0%, transparent 50%),
-    linear-gradient(180deg, #f4e4c1 0%, #eddbb2 40%, #e8d5a8 70%, #e0cda0 100%);
-  background-color: var(--parchment);
+    radial-gradient(circle at 50% 0%, rgba(182,133,36,0.06) 0, transparent 40%),
+    radial-gradient(circle at 50% 100%, rgba(42,74,122,0.04) 0, transparent 40%),
+    var(--c-bg);
 }
 
 /* ============================================================
    TYPOGRAPHY
    ============================================================ */
-h1, h2, h3, h4 { font-family: Georgia, 'Times New Roman', serif; color: var(--ink); }
+h1, h2, h3, h4 {
+  font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+  color: var(--c-ink);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
 h1 { font-size: 1.6rem; }
 h2 { font-size: 1.3rem; }
 h3 { font-size: 1.1rem; }
@@ -137,13 +184,16 @@ h3 { font-size: 1.1rem; }
   align-items: center;
   justify-content: center;
   padding: 0 16px;
-  background: var(--leather-dark);
-  color: var(--parchment);
-  font-family: Georgia, serif;
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
   font-size: 1.1rem;
+  letter-spacing: -0.005em;
   position: relative;
   z-index: 10;
   flex-shrink: 0;
+  border-bottom: 1px solid var(--c-border);
 }
 
 .app-header .back-btn {
@@ -178,8 +228,8 @@ h3 { font-size: 1.1rem; }
 .tab-nav {
   display: flex;
   height: var(--tab-height);
-  background: var(--leather-dark);
-  border-top: 2px solid var(--leather);
+  background: var(--c-surface);
+  border-top: 1px solid var(--c-border);
   padding-bottom: var(--safe-bottom);
   flex-shrink: 0;
   z-index: 10;
@@ -191,19 +241,25 @@ h3 { font-size: 1.1rem; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
   background: none;
   border: none;
-  color: var(--parchment-edge);
+  color: var(--c-ink-faint);
+  font-family: 'Inter', sans-serif;
   font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
   cursor: pointer;
   padding: 4px 2px;
   transition: color 0.2s, transform 0.1s;
   min-height: 44px;
 }
-.tab-nav button .tab-icon { font-size: 1.3rem; line-height: 1; }
-.tab-nav button.active { color: var(--gold); }
-.tab-nav button:active { transform: scale(0.92); }
+.tab-nav button .tab-icon { font-size: 1.2rem; line-height: 1; }
+.tab-nav button.active {
+  color: var(--c-primary);
+  font-weight: 600;
+}
+.tab-nav button:active { transform: scale(0.94); }
 
 /* ============================================================
    VIEW TRANSITIONS
@@ -220,83 +276,74 @@ h3 { font-size: 1.1rem; }
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 12px 20px;
-  border: 2px solid var(--leather);
+  padding: 11px 18px;
+  border: 1px solid var(--c-border-strong);
   border-radius: 8px;
-  font-size: 0.95rem;
-  font-family: Georgia, serif;
+  font-size: 0.88rem;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   cursor: pointer;
-  min-height: 44px;
-  min-width: 44px;
-  transition: transform 0.1s, box-shadow 0.15s;
+  min-height: 42px;
+  min-width: 42px;
+  transition: transform 0.1s, background 0.15s, box-shadow 0.15s;
   text-decoration: none;
 }
-.btn:active { transform: scale(0.95); }
+.btn:active { transform: scale(0.96); }
 
 .btn-primary {
-  background: var(--burgundy);
-  color: var(--parchment);
-  border-color: var(--burgundy-dark);
-  box-shadow: 0 2px 4px var(--shadow);
+  background: var(--c-primary);
+  color: var(--c-surface);
+  border-color: var(--c-primary);
+  box-shadow: 0 1px 2px var(--shadow);
 }
-.btn-primary:active { background: var(--burgundy-dark); }
+.btn-primary:active { filter: brightness(0.94); }
 
 .btn-secondary {
-  background: var(--parchment-dark);
-  color: var(--ink);
-  border-color: var(--leather);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  border-color: var(--c-border-strong);
 }
 
 .btn-small {
   padding: 6px 12px;
-  font-size: 0.8rem;
-  min-height: 36px;
+  font-size: 0.78rem;
+  min-height: 34px;
 }
 
 .btn-icon {
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   padding: 0;
   border-radius: 50%;
-  font-size: 1.2rem;
+  font-size: 1.1rem;
 }
 
 .btn-gold {
-  background: var(--gold);
-  color: var(--ink);
-  border-color: var(--leather);
+  background: var(--c-primary);
+  color: var(--c-surface);
+  border-color: var(--c-primary);
 }
 
 .btn-block { width: 100%; }
 
 .btn-danger {
-  background: var(--danger);
-  color: var(--parchment);
-  border-color: #5a1010;
+  background: var(--c-danger);
+  color: var(--c-surface);
+  border-color: var(--c-danger);
 }
 
 /* ============================================================
    CARDS
    ============================================================ */
 .card {
-  background:
-    linear-gradient(135deg, rgba(0,0,0,0.02) 0%, transparent 50%, rgba(0,0,0,0.03) 100%),
-    linear-gradient(180deg, var(--parchment) 0%, var(--parchment-dark) 100%);
-  border: 2px solid var(--parchment-edge);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
   border-radius: 10px;
   padding: 16px;
   margin-bottom: 12px;
-  box-shadow: 0 2px 8px var(--shadow), inset 0 1px 0 rgba(255,255,255,0.3);
+  box-shadow: 0 1px 2px var(--shadow);
   position: relative;
-}
-
-.card::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
-  border-radius: 8px;
-  box-shadow: inset 0 0 20px rgba(92, 61, 46, 0.08);
-  pointer-events: none;
 }
 
 /* ============================================================
@@ -367,99 +414,142 @@ h3 { font-size: 1.1rem; }
    ============================================================ */
 .sheet-header {
   text-align: center;
-  padding: 20px 16px;
-  background: linear-gradient(180deg, var(--leather-dark) 0%, var(--leather) 100%);
-  color: var(--parchment);
+  padding: 18px 20px 20px;
+  background: var(--c-bg);
+  color: var(--c-ink);
+  border-bottom: 1px solid var(--c-border);
 }
 
 .sheet-avatar {
-  width: 90px;
-  height: 90px;
+  width: 86px;
+  height: 86px;
   border-radius: 50%;
-  border: 4px solid var(--gold);
-  margin: 0 auto 10px;
-  background: var(--parchment-dark);
+  margin: 0 auto 12px;
+  background: var(--c-surface);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2.5rem;
-  color: var(--leather);
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 2.2rem;
+  font-weight: 600;
+  color: var(--c-primary);
   overflow: hidden;
   cursor: pointer;
-  box-shadow: 0 0 15px rgba(201, 168, 76, 0.3);
   position: relative;
+  box-shadow:
+    0 0 0 2px var(--c-primary),
+    0 0 0 4px var(--c-bg),
+    0 0 0 5px var(--c-border-strong);
 }
 .sheet-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .sheet-avatar::after {
   content: '\270E';
   position: absolute;
-  bottom: 2px;
-  right: 2px;
+  bottom: -2px;
+  right: -2px;
   width: 22px;
   height: 22px;
-  background: var(--gold);
+  background: var(--c-primary);
+  border: 2px solid var(--c-bg);
   border-radius: 50%;
   font-size: 0.7rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--ink);
+  color: var(--c-surface);
 }
 
-.sheet-name { font-size: 1.4rem; font-family: Georgia, serif; margin-bottom: 4px; }
-.sheet-subtitle { font-size: 0.85rem; opacity: 0.8; }
-.sheet-details { font-size: 0.75rem; opacity: 0.6; margin-top: 4px; }
+.sheet-name {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.8rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  color: var(--c-ink);
+  margin-bottom: 8px;
+}
+.sheet-subtitle {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-ink-soft);
+  opacity: 1;
+}
+.sheet-details {
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-ink-faint);
+  margin-top: 6px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
 
 .sheet-body { padding: 12px; }
 
 .section-title {
-  font-family: Georgia, serif;
-  font-size: 1rem;
-  color: var(--burgundy);
-  border-bottom: 2px solid var(--parchment-edge);
-  padding-bottom: 6px;
-  margin: 16px 0 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--c-ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  border-bottom: 1px solid var(--c-border);
+  padding-bottom: 8px;
+  margin: 18px 0 12px;
   display: flex;
   align-items: center;
   gap: 8px;
 }
 .section-title:first-child { margin-top: 0; }
 
-/* Stats Grid */
+/* Stats Grid — color-coded per stat (STR=rust, DEX=forest, INT=navy, WIL=amber) */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 6px;
+  margin-bottom: 14px;
 }
 
 .stat-box {
+  --stat-c: var(--c-ink);
+  --stat-soft: var(--c-surface);
   text-align: center;
-  padding: 6px 2px;
-  border: 2px solid var(--parchment-edge);
+  padding: 10px 4px 10px;
+  border: 1.5px solid var(--c-border);
   border-radius: 8px;
-  background: var(--parchment);
-  box-shadow: inset 0 0 10px rgba(92,61,46,0.06);
+  background: var(--c-surface);
   min-width: 0;
   overflow: hidden;
+  position: relative;
 }
+.stat-box.stat-str { --stat-c: var(--c-str); --stat-soft: var(--c-str-soft); border-color: var(--stat-c); background: linear-gradient(180deg, var(--stat-soft), var(--c-surface) 65%); }
+.stat-box.stat-dex { --stat-c: var(--c-dex); --stat-soft: var(--c-dex-soft); border-color: var(--stat-c); background: linear-gradient(180deg, var(--stat-soft), var(--c-surface) 65%); }
+.stat-box.stat-int { --stat-c: var(--c-int); --stat-soft: var(--c-int-soft); border-color: var(--stat-c); background: linear-gradient(180deg, var(--stat-soft), var(--c-surface) 65%); }
+.stat-box.stat-wil { --stat-c: var(--c-wil); --stat-soft: var(--c-wil-soft); border-color: var(--stat-c); background: linear-gradient(180deg, var(--stat-soft), var(--c-surface) 65%); }
 
 .stat-label {
-  font-size: 0.65rem;
-  font-weight: bold;
-  color: var(--burgundy);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--stat-c);
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 0.14em;
+  line-height: 1;
 }
 
 .stat-value {
-  font-size: 1.3rem;
-  font-family: Georgia, serif;
-  font-weight: bold;
-  color: var(--gold);
-  text-shadow: 1px 1px 0 rgba(0,0,0,0.1);
-  line-height: 1.2;
+  font-family: 'Fraunces', Georgia, serif;
+  font-variation-settings: "opsz" 144;
+  font-size: 1.7rem;
+  font-weight: 600;
+  color: var(--c-ink);
+  text-shadow: none;
+  line-height: 1;
+  margin-top: 4px;
   justify-content: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .stat-value .tracker-btn {
@@ -471,12 +561,15 @@ h3 { font-size: 1.1rem; }
 }
 
 .stat-save {
-  font-size: 0.7rem;
-  margin-top: 2px;
-  color: var(--ink-light);
+  font-size: 0.6rem;
+  font-weight: 600;
+  margin-top: 4px;
+  color: var(--c-ink-faint);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
-.stat-save .adv { color: var(--success); }
-.stat-save .dis { color: var(--danger); }
+.stat-save .adv { color: var(--stat-c); }
+.stat-save .dis { color: var(--c-danger); }
 
 /* HP & Resource Trackers */
 .tracker-row {
@@ -3278,7 +3371,7 @@ const app = {
       const saveIcon = saves[s] === 'advantage' ? '<span class="adv">&#9650; Adv</span>'
         : saves[s] === 'disadvantage' ? '<span class="dis">&#9660; Dis</span>' : '';
       html += `
-        <div class="stat-box">
+        <div class="stat-box stat-${s.toLowerCase()}">
           <div class="stat-label">${s}</div>
           <div class="stat-value" style="display:flex;align-items:center;gap:2px">
             ${editMode ? `<button class="tracker-btn minus" style="width:22px;height:22px;font-size:0.7rem;padding:0" onclick="app.adjustStat('${s}',-1)">-</button>` : ''}
