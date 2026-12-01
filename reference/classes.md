@@ -2757,7 +2757,7 @@ Gained at Level 2. Recharges on a Safe Rest.
 ## Level Features (1-20)
 
 ### Level 1
-- **Hex.** Reach 4, Action: 1d4+LVL damage, OR apply an Affliction on hit instead. On crit: do both.
+- **Hex.** Learn the Hex cantrip (listed under Class-Specific Spells; Reach 4, Action: 1d4+LVL damage, OR apply an Affliction on hit instead, crit does both).
 - **Afflictions.** You start knowing 2 Afflictions — **Withered** and **Frenzied** by default. Use Bubble, Bubble! during a Safe Rest to swap them (the PDF doesn't carve the L1 pair out of "different Hexbinder options").
 
 ### Level 2

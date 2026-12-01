@@ -1750,7 +1750,7 @@ window.GAME_DATA = {
       retrainArrays: ["afflictions", "mysticMarks", "familiarBoons"],
       levels: {
         1: [
-          { name: "Hex", description: "Reach 4, Action: 1d4+LVL damage, OR apply an Affliction on hit instead. On crit: do both." },
+          { name: "Hex", description: "Learn the Hex cantrip." },
           { name: "Afflictions", description: "You start knowing 2 Afflictions (Withered and Frenzied by default). Use Bubble, Bubble! during a Safe Rest to swap them." }
         ],
         2: [
@@ -2887,7 +2887,8 @@ window.GAME_DATA = {
         { name: "Command Shadows", tier: 0, actions: 1, range: "N/A", damage: "None", description: "(Shadowmancer) 1/turn. ALL your Shadows move 6 then attack.", type: "single", class: "Shadowmancer" },
         { name: "Bonescythe", tier: 0, actions: 1, reach: "2 spaces", damage: "2d12 slashing + DEX necrotic per die", description: "(Shadowmancer — Reaver) Summon a magical Bonescythe. 2d12 slashing+DEX necrotic damage to EACH die. On hit (or when combat ends): it shatters and must be resummoned to use again. Invocations affecting Shadow Blast affect your Bonescythe instead. +1 extra damage die every 5 levels.", type: "single", class: "Shadowmancer", requiresSubclass: "Reaver" },
         { name: "Vicious Mockery", tier: 0, actions: 1, range: "12 spaces", damage: "1d4+INT Psychic (ignoring armor)", description: "(Songweaver) On hit: target is Taunted during their next turn. +2 damage every 5 levels.", type: "single", class: "Songweaver" },
-        { name: "Lifebinding Spirit", tier: 0, actions: 1, range: "Self", damage: "None", description: "(Shepherd) Summon a spirit companion that follows you and is immune to harm (max 1). It can: Harm — 1 Action (Reach 4): It attacks for 1d8+STR (ignoring Armor). Mend — 1 Action (WIL/Safe Rest, Reach 4): It restores WIL d20 HP to a Dying creature. High Levels: +STR damage every 5 levels.", type: "single", class: "Shepherd" }
+        { name: "Lifebinding Spirit", tier: 0, actions: 1, range: "Self", damage: "None", description: "(Shepherd) Summon a spirit companion that follows you and is immune to harm (max 1). It can: Harm — 1 Action (Reach 4): It attacks for 1d8+STR (ignoring Armor). Mend — 1 Action (WIL/Safe Rest, Reach 4): It restores WIL d20 HP to a Dying creature. High Levels: +STR damage every 5 levels.", type: "single", class: "Shepherd" },
+        { name: "Hex", tier: 0, actions: 1, reach: "4 spaces", damage: "1d4+LVL", description: "(Hexbinder) Action: 1d4+LVL damage, OR apply an Affliction on hit instead. On crit: do both.", type: "single", class: "Hexbinder" }
       ]
     },
     hexbinder: {

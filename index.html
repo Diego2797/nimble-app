@@ -2651,7 +2651,7 @@ h1, h2, h3, h4 {
 
 <input type="file" id="imageUpload" class="hidden-input" accept="image/*">
 
-<script src="gamedata.js?v=v0.9-sm0.2-tc0.2-sh0.2-st2.0.3v01-zp2.0.3v01-bk0.2-cm0.2-hn0.2-mg0.2-os0.2-hx1.0-bb-splitafflict"></script>
+<script src="gamedata.js?v=v0.9-sm0.2-tc0.2-sh0.2-st2.0.3v01-zp2.0.3v01-bk0.2-cm0.2-hn0.2-mg0.2-os0.2-hx1.0-bb-splitafflict-hexcant"></script>
 <script src="gmdata.js"></script>
 <script>
 /* =============================================================
@@ -2956,10 +2956,12 @@ const app = {
     if (!c.chosenAbilities) c.chosenAbilities = {};
     if (!Array.isArray(c.chosenAbilities.afflictions)) c.chosenAbilities.afflictions = [];
     if (!Array.isArray(c.abilities)) c.abilities = [];
+    if (!Array.isArray(c.spells)) c.spells = [];
     if (c.chosenAbilities.afflictions.length === 0) {
       c.chosenAbilities.afflictions = ['Withered', 'Frenzied'];
     }
-    const classData = (this.getData().classes || []).find(cls => cls.name === 'Hexbinder');
+    const data = this.getData();
+    const classData = (data.classes || []).find(cls => cls.name === 'Hexbinder');
     const pool = classData?.afflictions || [];
     c.chosenAbilities.afflictions.forEach(n => {
       const ab = pool.find(a => a.name === n);
@@ -2967,10 +2969,31 @@ const app = {
         c.abilities.push({ name: ab.name, description: ab.description || '' });
       }
     });
-    const legacyRe = /You know the Withered and Frenzied Afflictions/i;
+    const legacyAfflRe = /You know the Withered and Frenzied Afflictions/i;
     const afflFeat = c.abilities.find(a => a.name === 'Afflictions');
-    if (afflFeat && legacyRe.test(afflFeat.description || '')) {
+    if (afflFeat && legacyAfflRe.test(afflFeat.description || '')) {
       afflFeat.description = 'You start knowing 2 Afflictions (Withered and Frenzied by default). Use Bubble, Bubble! during a Safe Rest to swap them.';
+    }
+    // Hex: was previously a flat feature with the cantrip mechanic inline.
+    // Now it's a proper class-specific cantrip in SPELLS.classSpecific.
+    // Rewrite the feature description to be a one-liner pointer, and make
+    // sure the cantrip exists in the character's spells list.
+    const legacyHexRe = /Reach\s*4.*1d4\+LVL/i;
+    const hexFeat = c.abilities.find(a => a.name === 'Hex');
+    if (hexFeat && legacyHexRe.test(hexFeat.description || '')) {
+      hexFeat.description = 'Learn the Hex cantrip.';
+    }
+    const hexCantrip = (data.spells?.classSpecific?.spells || []).find(sp => sp.name === 'Hex' && sp.class === 'Hexbinder');
+    if (hexCantrip && !c.spells.find(sp => sp.name === 'Hex')) {
+      c.spells.push({
+        name: hexCantrip.name,
+        tier: 0,
+        school: 'classSpecific',
+        actions: hexCantrip.actions,
+        range: hexCantrip.range || hexCantrip.reach,
+        damage: hexCantrip.damage || 'None',
+        description: hexCantrip.description || ''
+      });
     }
   },
 
