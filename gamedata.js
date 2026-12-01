@@ -1753,7 +1753,7 @@ window.GAME_DATA = {
           { name: "Afflictions", description: "You start knowing 2 Afflictions (Withered and Frenzied by default). Use Bubble, Bubble! during a Safe Rest to swap them. You also learn the Hex cantrip (shown under Spells)." }
         ],
         2: [
-          { name: "Mana and Tier 1 Spells", description: "You unlock tier 1 Hexbinder spells and a mana pool to cast them. Your max mana pool is always equal to WIL+LVL and recharges on a Safe Rest." },
+          { name: "Mana and Tier 1 Spells", description: "You unlock tier 1 Hexbinder spells and a mana pool to cast them. Your max mana pool is always equal to WIL + LVL and recharges on a Safe Rest." },
           { name: "Diminution", description: "Reduce the mana cost of spells by 1 for each condition chosen: • Humble — the Range/Reach of the spell is halved. • Weak — roll with disadvantage (or enemies save with advantage). • Slow — spend 1 additional action. You can't diminish an effect a spell does not have (e.g., Humble on a spell with no Range/Reach)." }
         ],
         3: [

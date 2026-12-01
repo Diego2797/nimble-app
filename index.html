@@ -3629,6 +3629,124 @@ h1, h2, h3, h4 {
 }
 .btn.btn-retrain:hover { background: var(--c-surface); }
 
+/* ============================================================
+   CÓDICE PHASE 6 — Centered sheet header + generic pick cards
+   ============================================================ */
+
+/* Sheet header: avatar centered at top, name + subtitle stacked below,
+   level pill on its own line, action buttons centered below. */
+.sheet-header.centered {
+  text-align: center;
+  padding: 26px 20px 22px;
+}
+.sheet-header.centered .sheet-avatar {
+  margin: 0 auto 14px;
+  width: 92px;
+  height: 92px;
+  font-size: 2rem;
+}
+.sheet-header.centered .sheet-name {
+  text-align: center;
+  margin-bottom: 6px;
+}
+.sheet-header.centered .sheet-subtitle {
+  text-align: center;
+  display: block;
+}
+.sheet-header.centered .sheet-level-pill {
+  display: inline-block;
+  margin: 10px auto 0;
+}
+.sheet-header.centered .action-row {
+  justify-content: center;
+  margin-top: 16px;
+}
+.sheet-header.centered .sheet-details {
+  text-align: center;
+  margin-top: 12px;
+}
+/* Divider line between header block and body (matches mockup) */
+.sheet-header.centered::after {
+  content: '';
+  display: block;
+  width: 120px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--c-border-strong), transparent);
+  margin: 18px auto 0;
+}
+
+/* Generic pick card (reuses affliction-card styling + variant colors) */
+.pick-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-left: 3px solid var(--c-primary);
+  border-radius: 10px;
+  padding: 11px 14px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.pick-card.open { background: var(--c-surface-2); }
+.pick-card:hover { border-color: var(--c-border-strong); }
+.pick-card.open:hover { border-left-color: var(--c-primary); }
+.pick-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.pick-name {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  color: var(--c-ink);
+  letter-spacing: -0.005em;
+  font-size: 0.98rem;
+  line-height: 1.2;
+}
+.pick-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: var(--c-ink-soft);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: 1px solid var(--c-border);
+  background: var(--c-surface);
+  flex-shrink: 0;
+}
+.pick-badge .dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--c-primary);
+  flex-shrink: 0;
+}
+.pick-badge.initial {
+  color: var(--c-wil);
+  border-color: color-mix(in srgb, var(--c-wil) 40%, var(--c-border));
+  background: var(--c-wil-soft);
+}
+.pick-badge.initial .dot { background: var(--c-wil); }
+.pick-badge.subclass {
+  color: var(--c-int);
+  border-color: color-mix(in srgb, var(--c-int) 40%, var(--c-border));
+  background: var(--c-int-soft);
+}
+.pick-badge.subclass .dot { background: var(--c-int); }
+.pick-desc {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.82rem;
+  color: var(--c-ink-soft);
+  line-height: 1.5;
+  margin-top: 8px;
+}
+.pick-card:not(.open) .pick-desc { display: none; }
+
 /* Desktop tweaks for the new system */
 @media (min-width: 900px) {
   .characters-list { padding: 24px 0; }
@@ -3674,7 +3792,7 @@ h1, h2, h3, h4 {
 
 <input type="file" id="imageUpload" class="hidden-input" accept="image/*">
 
-<script src="gamedata.js?v=v0.9-sm0.2-tc0.2-sh0.2-st2.0.3v01-zp2.0.3v01-bk0.2-cm0.2-hn0.2-mg0.2-os0.2-hx1.0-bb-splitafflict-hexcant2"></script>
+<script src="gamedata.js?v=v0.9-sm0.2-tc0.2-sh0.2-st2.0.3v01-zp2.0.3v01-bk0.2-cm0.2-hn0.2-mg0.2-os0.2-hx1.0-bb-splitafflict-hexcant2-hexmana"></script>
 <script src="gmdata.js"></script>
 <script>
 /* =============================================================
@@ -4014,6 +4132,20 @@ const app = {
         description: hexCantrip.description || ''
       });
     }
+    // Mana backfill: Hexbinder's L2 mana feature wasn't picked up by the old
+    // creation-time regex (description used "WIL+LVL" without spaces). Any
+    // Hexbinder at or past L2 with maxMana=0 gets their pool computed now.
+    if ((c.level || 1) >= 2 && !(c.maxMana > 0)) {
+      const wil = (c.stats && c.stats.WIL) || 0;
+      const computed = Math.max(0, wil + (c.level || 1));
+      if (computed > 0) {
+        c.maxMana = computed;
+        if (!(c.mana > 0)) c.mana = computed;
+      }
+    }
+    // Also ensure mysticMarks / familiarBoons arrays exist for the picker UI.
+    if (!Array.isArray(c.chosenAbilities.mysticMarks)) c.chosenAbilities.mysticMarks = [];
+    if (!Array.isArray(c.chosenAbilities.familiarBoons)) c.chosenAbilities.familiarBoons = [];
   },
 
   getChar() {
@@ -4371,17 +4503,18 @@ const app = {
     const avatarContent = ch.image
       ? `<img src="${ch.image}" alt="${this.esc(ch.name)}">`
       : `<span style="font-family:'Fraunces',serif;font-size:1.8rem;font-weight:600;color:var(--c-primary);letter-spacing:-0.01em">${this.esc((ch.name || '?').charAt(0).toUpperCase())}</span>`;
+    const subtitleBits = [
+      this.esc(ch.ancestry || ''),
+      this.esc(ch.className || ''),
+      ch.subclass ? this.esc(ch.subclass) : ''
+    ].filter(Boolean);
     html += `
-      <div class="sheet-header">
-        <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
-          <div class="sheet-avatar" onclick="${ch.image ? `app.viewCharacterImage('${ch.id}')` : 'app.uploadImage()'}" title="${ch.image ? 'Tap to view full image' : 'Tap to add image'}">${avatarContent}</div>
-          <div style="flex:1;min-width:0">
-            <div class="sheet-name">${this.esc(ch.name)}</div>
-            <div class="sheet-subtitle">${this.esc(ch.ancestry || '')} ${this.esc(ch.className || '')}${ch.subclass ? ' · ' + this.esc(ch.subclass) : ''}</div>
-            <div style="margin-top:6px"><span class="ds-pill gold" style="background:rgba(201,168,76,0.18);color:#dfc06a">Level ${ch.level || 1}</span></div>
-          </div>
-        </div>
-        <div class="action-row" style="margin-top:4px">
+      <div class="sheet-header centered">
+        <div class="sheet-avatar" onclick="${ch.image ? `app.viewCharacterImage('${ch.id}')` : 'app.uploadImage()'}" title="${ch.image ? 'Tap to view full image' : 'Tap to add image'}">${avatarContent}</div>
+        <div class="sheet-name">${this.esc(ch.name)}</div>
+        <div class="sheet-subtitle">${subtitleBits.join(' · ')}</div>
+        <span class="ds-pill gold sheet-level-pill" style="background:rgba(201,168,76,0.18);color:#dfc06a">Level ${ch.level || 1}</span>
+        <div class="action-row">
           <button class="btn btn-gold btn-small" onclick="app.levelUp()">${this.icon('arrowUp', 14)} Level Up</button>
           <button class="btn btn-secondary btn-small" onclick="app.navigate('combat')">${this.icon('swords', 14)} Combat</button>
           ${ch.subclass && this.hasSubclassSwapOption(ch) ? `<button class="btn btn-secondary btn-small" onclick="app.changeSubclassModal()" title="Change your subclass (requires GM approval)">${this.icon('refresh', 14)} Change Subclass</button>` : ''}
@@ -4562,36 +4695,14 @@ const app = {
         <button class="adj-cancel" onclick="app.hideAdjust('hitDice')">${this.icon('close', 12)}</button>
       </div>`;
 
-    // Afflictions (Hexbinder only) — cards with origin pill (INITIAL / LVL N)
-    if (ch.className === 'Hexbinder') {
-      const afflPicks = (ch.chosenAbilities && Array.isArray(ch.chosenAbilities.afflictions)) ? ch.chosenAbilities.afflictions : [];
-      // Hexbinder affliction unlock levels: index 0,1 = L1 (initial), 2 = L3, 3 = L7, 4 = L12.
-      const afflUnlockLevels = [1, 1, 3, 7, 12];
-      const classDataForAffl = data.classes.find(c => c.name === 'Hexbinder');
-      const afflPool = (classDataForAffl && Array.isArray(classDataForAffl.afflictions)) ? classDataForAffl.afflictions : [];
-      const closedSet = this._closedAfflictions || new Set();
-      html += `<div class="section-title with-count">Afflictions<span class="count-hint">${afflPicks.length} known · INT ${stats.INT >= 0 ? '+' : ''}${stats.INT || 0} max applied</span></div>`;
-      if (afflPicks.length === 0) {
-        html += '<p style="font-size:0.8rem;color:var(--c-ink-faint);padding:4px 2px">No afflictions picked yet.</p>';
-      } else {
-        afflPicks.forEach((name, i) => {
-          const unlockLvl = afflUnlockLevels[i] || 1;
-          const badgeText = unlockLvl === 1 ? 'INITIAL' : `LVL ${unlockLvl}`;
-          const badgeCls = unlockLvl === 1 ? 'initial' : '';
-          const pool = afflPool.find(a => a.name === name);
-          const desc = pool ? pool.description : '';
-          const open = !closedSet.has(name);
-          html += `
-            <div class="affliction-card ${open ? 'open' : ''}" onclick="app.toggleAffliction('${this.esc(name).replace(/'/g, "\\'")}')">
-              <div class="affliction-header">
-                <div class="affliction-name">${this.esc(name)}</div>
-                <span class="affliction-badge ${badgeCls}"><span class="dot"></span>${badgeText}</span>
-              </div>
-              <div class="affliction-desc">${this.esc(desc)}</div>
-            </div>`;
-        });
-      }
-    }
+    // Generic Pick Sections — renders each class pick-array (Afflictions,
+    // Mystic Marks, Lesser/Greater Invocations, Sacred Graces, Thrill of the
+    // Hunt, Commander's Orders, Combat Tactics, Savage Arsenal, Fighting
+    // Styles, Underhanded Abilities, Martial Arts, Chimeric Boons, Lyrical
+    // Weaponry, Spellshaper, Familiar Boons, etc.) as cards with an
+    // origin pill (INITIAL / LVL N / SUBCLASS). Levels are read directly
+    // from classData.levels by matching feature-name patterns.
+    html += this._renderAllPickSections(ch, classData, data, stats);
 
     // Skills
     html += '<div class="section-title">Skills</div>';
@@ -4628,13 +4739,16 @@ const app = {
     html += '<div class="section-title">Abilities</div>';
     const abilities = ch.abilities || [];
     const spellNames = new Set((ch.spells || []).map(s => s.name));
-    // Hexbinder: afflictions now render in their own section on General tab — hide them here.
-    const afflictionNames = (ch.className === 'Hexbinder' && ch.chosenAbilities && Array.isArray(ch.chosenAbilities.afflictions))
-      ? new Set(ch.chosenAbilities.afflictions)
-      : new Set();
+    // All class-pick arrays (Afflictions, Mystic Marks, Invocations, Sacred
+    // Graces, Thrill of the Hunt, etc.) now render as their own card sections
+    // on the General tab — hide them here so they don't appear twice.
+    const pickNames = new Set();
+    Object.values(ch.chosenAbilities || {}).forEach(arr => {
+      if (Array.isArray(arr)) arr.forEach(n => pickNames.add(n));
+    });
     const indexedAbilities = abilities
       .map((ab, idx) => ({ ab, idx }))
-      .filter(({ ab }) => !spellNames.has(ab.name) && !afflictionNames.has(ab.name));
+      .filter(({ ab }) => !spellNames.has(ab.name) && !pickNames.has(ab.name));
     if (indexedAbilities.length === 0) {
       html += '<p style="font-size:0.8rem;color:var(--ink-light);padding:8px 0">No abilities recorded.</p>';
     } else {
@@ -6781,7 +6895,7 @@ const app = {
           if (d.includes('mana pool') || d.includes('mana maximum')) {
             if (d.includes('int x 3')) manaFormula = 'int3';
             else if (d.includes('wil x 3')) manaFormula = 'wil3';
-            else if (d.includes('wil + lvl') || d.includes('wil +')) manaFormula = 'wil1';
+            else if (d.includes('wil + lvl') || d.includes('wil+lvl') || d.includes('wil +')) manaFormula = 'wil1';
             break;
           }
         }
@@ -7930,13 +8044,122 @@ const app = {
     body.classList.toggle('open');
   },
 
-  // Expand/collapse an affliction card by name (Hexbinder General tab).
-  // Default state is OPEN — _closedAfflictions tracks which ones the user collapsed.
-  toggleAffliction(name) {
-    if (!this._closedAfflictions) this._closedAfflictions = new Set();
-    if (this._closedAfflictions.has(name)) this._closedAfflictions.delete(name);
-    else this._closedAfflictions.add(name);
+  // Expand/collapse a pick card (Afflictions, Mystic Marks, Invocations, etc).
+  // Default state is OPEN — _closedPicks[category] tracks which ones the user collapsed.
+  togglePick(category, name) {
+    if (!this._closedPicks) this._closedPicks = {};
+    if (!this._closedPicks[category]) this._closedPicks[category] = new Set();
+    const s = this._closedPicks[category];
+    if (s.has(name)) s.delete(name);
+    else s.add(name);
     this.render();
+  },
+
+  // Metadata per pick-array key found on classData / chosenAbilities.
+  // displayName drives the section title AND the level-feature regex (features
+  // are named "Mystic Mark", "Mystic Mark (2)", "Affliction (3)", etc.).
+  // poolProp names the array on classData to look up each pick's description.
+  // initialCount marks picks that come free at character creation (badge INITIAL).
+  _pickCategoryMeta() {
+    return {
+      afflictions:                 { sectionTitle: 'Afflictions',          poolProp: 'afflictions',                 regexName: 'Affliction', initialCount: 2 },
+      mysticMarks:                 { sectionTitle: 'Mystic Marks',         poolProp: 'mysticMarks',                 regexName: 'Mystic Mark' },
+      familiarBoons:               { sectionTitle: 'Familiar Boons',       poolProp: 'familiarBoons',               regexName: 'Familiar Boon', fromSubclass: true },
+      thrillOfTheHuntAbilities:    { sectionTitle: 'Thrill of the Hunt',   poolProp: 'thrillOfTheHuntAbilities',    regexName: 'Thrill of the Hunt' },
+      combatTactics:               { sectionTitle: 'Combat Tactics',       poolProp: 'combatTactics',               regexName: 'Combat Tactic' },
+      savageArsenal:               { sectionTitle: 'Savage Arsenal',       poolProp: 'savageArsenal',               regexName: 'Savage Arsenal' },
+      commandersOrders:            { sectionTitle: "Commander's Orders",   poolProp: 'commandersOrders',            regexName: "Commander's Order" },
+      fightingStyles:              { sectionTitle: 'Fighting Styles',      poolProp: 'fightingStyles',              regexName: 'Fighting Style' },
+      lesserInvocations:           { sectionTitle: 'Lesser Invocations',   poolProp: 'lesserInvocations',           regexName: 'Lesser Invocation' },
+      greaterInvocations:          { sectionTitle: 'Greater Invocations',  poolProp: 'greaterInvocations',          regexName: 'Greater Invocation' },
+      sacredGraces:                { sectionTitle: 'Sacred Graces',        poolProp: 'sacredGraces',                regexName: 'Sacred Grace' },
+      sacredDecrees:               { sectionTitle: 'Sacred Decrees',       poolProp: 'sacredDecrees',               regexName: 'Sacred Decree' },
+      lyricalWeaponry:             { sectionTitle: 'Lyrical Weaponry',     poolProp: 'lyricalWeaponry',             regexName: 'Lyrical Weaponry' },
+      chimericBoons:               { sectionTitle: 'Chimeric Boons',       poolProp: 'chimericBoons',               regexName: 'Chimeric Boon' },
+      martialArts:                 { sectionTitle: 'Martial Arts',         poolProp: 'martialArts',                 regexName: 'Martial Art' },
+      underhanded:                 { sectionTitle: 'Underhanded Abilities',poolProp: 'underhanded',                 regexName: 'Underhanded Ability' },
+      spellshaper:                 { sectionTitle: 'Spellshaper Abilities',poolProp: 'spellshaper',                 regexName: 'Spellshaper' },
+      honorableGambits:            { sectionTitle: 'Honorable Gambits',    poolProp: 'honorableGambits',            regexName: 'Honorable Gambit' },
+      muscleSpells:                { sectionTitle: 'Muscle Spells',        poolProp: 'muscleSpells',                regexName: 'Muscle Spell' },
+      weaponMastery:               { sectionTitle: 'Weapon Mastery',       poolProp: 'weaponMastery',               regexName: 'Weapon Mastery' }
+    };
+  },
+
+  // For a given class-level dataset + feature-name pattern, return the sorted
+  // list of levels at which the Nth pick unlocks. Features like "Mystic Mark"
+  // (first), "Mystic Mark (2)", "Mystic Mark (3)" all count.
+  _computePickUnlockLevels(classData, regexName) {
+    if (!classData || !classData.levels) return [];
+    // Match the bare name OR name followed by "(N)" or "N" etc. Case-insensitive.
+    const esc = regexName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp('^' + esc + '(\\s*\\(?\\s*\\d+\\s*\\)?)?$', 'i');
+    const levels = [];
+    Object.entries(classData.levels).forEach(([lvl, feats]) => {
+      if (!Array.isArray(feats)) return;
+      feats.forEach(f => {
+        if (re.test(f.name || '')) levels.push(parseInt(lvl, 10));
+      });
+    });
+    return levels.sort((a, b) => a - b);
+  },
+
+  // Render every pick section on a character (iterates chosenAbilities keys).
+  // Each section = category title + cards per picked item with origin badge.
+  _renderAllPickSections(ch, classData, data, stats) {
+    const ca = ch.chosenAbilities || {};
+    if (!classData) return '';
+    const metaMap = this._pickCategoryMeta();
+    let html = '';
+    Object.entries(metaMap).forEach(([key, meta]) => {
+      const picks = Array.isArray(ca[key]) ? ca[key] : [];
+      if (picks.length === 0) return;
+      // Resolve pool — may live on classData directly, OR on the subclass (e.g., familiarBoons for Hexbinder Coven of the Hunt).
+      let pool = Array.isArray(classData[meta.poolProp]) ? classData[meta.poolProp] : null;
+      if (!pool && meta.fromSubclass && ch.subclass) {
+        const subData = this.getSubclassData ? this.getSubclassData(ch) : null;
+        if (subData && Array.isArray(subData[meta.poolProp])) pool = subData[meta.poolProp];
+      }
+      if (!pool) pool = [];
+      const unlockLevels = this._computePickUnlockLevels(classData, meta.regexName);
+      const initialCount = meta.initialCount || 0;
+      const closedSet = (this._closedPicks && this._closedPicks[key]) || new Set();
+
+      // Section header. For Afflictions show the INT-max hint.
+      const countHint = key === 'afflictions'
+        ? `${picks.length} known · INT ${stats.INT >= 0 ? '+' : ''}${stats.INT || 0} max applied`
+        : `${picks.length} known`;
+      html += `<div class="section-title with-count">${this.esc(meta.sectionTitle)}<span class="count-hint">${countHint}</span></div>`;
+
+      picks.forEach((name, i) => {
+        let badgeText, badgeCls;
+        if (i < initialCount) {
+          badgeText = 'INITIAL';
+          badgeCls = 'initial';
+        } else if (meta.fromSubclass) {
+          // Subclass-granted pick (Familiar Boons). Fall back to LVL if we can map it.
+          const lvl = unlockLevels[i - initialCount];
+          badgeText = lvl ? `LVL ${lvl}` : 'SUBCLASS';
+          badgeCls = lvl ? '' : 'subclass';
+        } else {
+          const lvl = unlockLevels[i - initialCount];
+          badgeText = lvl ? `LVL ${lvl}` : 'PICKED';
+          badgeCls = '';
+        }
+        const poolEntry = pool.find(p => p.name === name);
+        const desc = poolEntry ? (poolEntry.description || '') : '';
+        const open = !closedSet.has(name);
+        const safeName = this.esc(name).replace(/'/g, "\\'");
+        html += `
+          <div class="pick-card ${open ? 'open' : ''}" onclick="app.togglePick('${this.esc(key)}','${safeName}')">
+            <div class="pick-header">
+              <div class="pick-name">${this.esc(name)}</div>
+              <span class="pick-badge ${badgeCls}"><span class="dot"></span>${badgeText}</span>
+            </div>
+            <div class="pick-desc">${this.esc(desc)}</div>
+          </div>`;
+      });
+    });
+    return html;
   },
 
   toggleEditMode() {
