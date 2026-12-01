@@ -1208,151 +1208,140 @@ h3 { font-size: 1.1rem; }
    ============================================================ */
 .dice-view { padding: 16px; text-align: center; }
 
+/* Static dice display (dice roller tab) — hand-drawn SVG shape */
 .dice-display {
-  --outer-color: var(--leather);
-  --inner-color: var(--parchment);
-  --die-shape: polygon(5% 5%, 95% 5%, 95% 95%, 5% 95%);
-  width: 120px;
-  height: 120px;
+  position: relative;
+  width: 130px;
+  height: 130px;
   margin: 20px auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2.5rem;
-  font-family: Georgia, serif;
-  font-weight: bold;
-  color: var(--gold);
-  background: transparent;
-  border: none;
-  filter: drop-shadow(0 4px 12px var(--shadow));
-  position: relative;
 }
-.dice-display::before, .dice-display::after {
-  content: '';
-  position: absolute;
-  clip-path: var(--die-shape);
+.dice-display.dice-d100 { width: 160px; }
+.dice-display .dice-svg {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
 }
-.dice-display::before {
-  inset: 0;
-  background: var(--outer-color);
-  z-index: 0;
+.dice-display .dice-svg use {
+  fill: none;
+  stroke: var(--c-primary);
+  stroke-width: 3.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  filter: url(#rough);
 }
-.dice-display::after {
-  inset: 4px;
-  background: var(--inner-color);
-  z-index: 1;
-}
-.dice-display > .dice-display-label {
+.dice-display .dice-display-label {
   position: relative;
   z-index: 2;
+  font-family: 'Fraunces', Georgia, serif;
+  font-variation-settings: "opsz" 144;
+  font-weight: 600;
+  font-size: 2rem;
+  color: var(--c-ink);
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    0 0 6px var(--c-bg),
+    0 0 4px var(--c-bg);
 }
 
-.dice-display.rolling {
-  animation: diceShake 0.4s ease;
-}
-
-@keyframes diceShake {
-  0% { transform: rotate(0deg) scale(1); }
-  15% { transform: rotate(-15deg) scale(1.05); }
-  30% { transform: rotate(10deg) scale(0.95); }
-  45% { transform: rotate(-10deg) scale(1.05); }
-  60% { transform: rotate(8deg) scale(0.98); }
-  75% { transform: rotate(-5deg) scale(1.02); }
-  100% { transform: rotate(0deg) scale(1); }
-}
-
-/* Dice Roll Animation Overlay */
+/* Dice Roll Animation Overlay — hand-drawn SVG shapes + Wobble & Settle anim */
 .dice-anim-overlay {
   position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-  background: rgba(0,0,0,0.6); z-index: 10000;
+  background: rgba(15,11,6,0.55); z-index: 10000;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  animation: fadeIn 0.15s ease;
+  animation: fadeIn 0.2s ease;
   pointer-events: all;
 }
-.dice-anim-overlay.settling .dice-anim-die { animation: diceLand 0.3s ease forwards; }
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
 @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
-@keyframes diceTumble {
-  0% { transform: rotate(0deg) scale(0.8); }
-  20% { transform: rotate(72deg) scale(1.1); }
-  40% { transform: rotate(144deg) scale(0.9); }
-  60% { transform: rotate(216deg) scale(1.05); }
-  80% { transform: rotate(288deg) scale(0.95); }
-  100% { transform: rotate(360deg) scale(0.8); }
-}
-@keyframes diceLand {
-  0% { transform: rotate(10deg) scale(1.05); }
-  50% { transform: rotate(-3deg) scale(1.15); }
-  100% { transform: rotate(0deg) scale(1); }
-}
+
 .dice-anim-tray {
-  display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
-  max-width: 320px; margin-bottom: 16px;
+  display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;
+  max-width: 340px; margin-bottom: 18px;
+  perspective: 500px;
 }
 .dice-anim-die {
-  --outer-color: var(--gold);
-  --inner-color: var(--parchment);
-  --text-color: var(--ink);
-  --die-shape: polygon(5% 5%, 95% 5%, 95% 95%, 5% 95%);  /* default = square */
   position: relative;
-  width: 56px; height: 56px;
+  width: 72px; height: 72px;
   display: flex; align-items: center; justify-content: center;
-  font-size: 1.4rem; font-weight: bold; font-family: Georgia, serif;
-  color: var(--text-color);
-  background: transparent; border: none;
-  filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.4));
-  animation: diceTumble 0.3s linear infinite;
 }
-.dice-anim-die::before,
-.dice-anim-die::after {
-  content: '';
-  position: absolute;
-  clip-path: var(--die-shape);
+.dice-anim-die.dice-d100 { width: 92px; }
+.dice-anim-die .dice-svg {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
 }
-.dice-anim-die::before {  /* outer gold silhouette */
-  inset: 0;
-  background: var(--outer-color);
-  z-index: 0;
-}
-.dice-anim-die::after {   /* inner parchment fill (3px inset → acts like a border) */
-  inset: 3px;
-  background: var(--inner-color);
-  z-index: 1;
+.dice-anim-die .dice-svg use {
+  fill: none;
+  stroke: var(--c-primary);
+  stroke-width: 3.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  filter: url(#rough);
 }
 .dice-anim-die .dice-num {
   position: relative;
   z-index: 2;
   pointer-events: none;
+  font-family: 'Fraunces', Georgia, serif;
+  font-variation-settings: "opsz" 144;
+  font-weight: 600;
+  font-size: 1.6rem;
+  color: var(--c-ink);
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    0 0 6px var(--c-bg),
+    0 0 4px var(--c-bg),
+    0 0 4px var(--c-bg);
 }
-.dice-anim-die.settled {
-  animation: none;
-  filter: drop-shadow(0 0 8px rgba(201,168,76,0.6));
+/* Wobble & Settle — plays once when .rolling is added, ends at rest. */
+.dice-anim-die.rolling { animation: diceWobble 1s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+@keyframes diceWobble {
+  0%   { transform: rotate(-200deg) scale(0.5); opacity: 0.3; }
+  30%  { transform: rotate(25deg)   scale(1.1); opacity: 1; }
+  55%  { transform: rotate(-14deg)  scale(0.94); }
+  75%  { transform: rotate(7deg)    scale(1.02); }
+  100% { transform: rotate(0deg)    scale(1); opacity: 1; }
 }
-.dice-anim-die.crit   { --outer-color: #d4af37; --inner-color: #fff8dc; --text-color: var(--burgundy); }
-.dice-anim-die.fumble { --outer-color: var(--burgundy); --inner-color: #3d2b1f; --text-color: var(--parchment); }
-.dice-anim-die.dropped { opacity: 0.35; text-decoration: line-through; }
-
-/* Polygon shapes per die type (for both animation + static display) */
-.shape-d4   { --die-shape: polygon(50% 4%, 2% 96%, 98% 96%); }
-.shape-d6   { --die-shape: polygon(5% 5%, 95% 5%, 95% 95%, 5% 95%); }
-.shape-d8   { --die-shape: polygon(50% 2%, 98% 50%, 50% 98%, 2% 50%); }
-.shape-d10  { --die-shape: polygon(50% 2%, 96% 38%, 80% 96%, 20% 96%, 4% 38%); }
-.shape-d12  { --die-shape: polygon(50% 2%, 96% 27%, 96% 73%, 50% 98%, 4% 73%, 4% 27%); }
-.shape-d20  { --die-shape: polygon(27% 3%, 73% 3%, 97% 50%, 73% 97%, 27% 97%, 3% 50%); }
-.shape-d100 { --die-shape: polygon(32% 3%, 68% 3%, 97% 32%, 97% 68%, 68% 97%, 32% 97%, 3% 68%, 3% 32%); }
+.dice-anim-die.settled .dice-svg use {
+  filter: url(#rough) drop-shadow(0 0 6px color-mix(in srgb, var(--c-primary) 50%, transparent));
+}
+.dice-anim-die.crit .dice-svg use    { stroke: #d4af37; filter: url(#rough) drop-shadow(0 0 8px rgba(212,175,55,0.7)); }
+.dice-anim-die.crit .dice-num        { color: #d4af37; }
+.dice-anim-die.fumble .dice-svg use  { stroke: var(--c-danger); filter: url(#rough) drop-shadow(0 0 8px rgba(143,42,42,0.7)); }
+.dice-anim-die.fumble .dice-num      { color: var(--c-danger); }
+.dice-anim-die.dropped { opacity: 0.35; }
+.dice-anim-die.dropped .dice-num { text-decoration: line-through; }
 .dice-anim-label {
-  font-size: 0.8rem; color: var(--parchment); font-family: Georgia, serif;
-  margin-bottom: 8px; text-align: center;
+  font-family: 'Caveat', cursive;
+  font-weight: 600;
+  font-size: 1.2rem;
+  color: var(--c-bg);
+  margin-bottom: 14px;
+  text-align: center;
+  letter-spacing: 0.02em;
 }
 .dice-anim-total {
-  font-size: 2rem; font-weight: bold; color: var(--gold); font-family: Georgia, serif;
-  text-shadow: 1px 2px 4px rgba(0,0,0,0.5);
-  opacity: 0; transition: opacity 0.3s;
+  font-family: 'Fraunces', Georgia, serif;
+  font-variation-settings: "opsz" 144;
+  font-weight: 600;
+  font-size: 2.6rem;
+  color: var(--c-primary);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.dice-anim-total.visible { opacity: 1; }
+.dice-anim-total.visible { opacity: 1; transform: scale(1); }
 .dice-anim-subtitle {
-  font-size: 0.75rem; color: var(--parchment-dark); font-family: Georgia, serif;
-  margin-top: 4px; text-align: center;
+  font-family: 'Caveat', cursive;
+  font-size: 1rem;
+  color: var(--c-ink-faint);
+  margin-top: 6px;
+  text-align: center;
 }
 
 .dice-selector {
@@ -4183,6 +4172,19 @@ h1, h2, h3, h4 {
     </symbol>
     <symbol id="shape-square" viewBox="0 0 48 48" preserveAspectRatio="none">
       <rect x="2" y="2" width="44" height="44" rx="3" ry="3"/>
+    </symbol>
+
+    <!-- Dice silhouettes for the roll animation. Canonical polyhedral shapes
+         with clean centers so the number reads cleanly inside. -->
+    <symbol id="dice-d4"   viewBox="0 0 100 100"><path d="M50 10 L90 86 L10 86 Z"/></symbol>
+    <symbol id="dice-d6"   viewBox="0 0 100 100"><path d="M15 15 L85 15 L85 85 L15 85 Z"/></symbol>
+    <symbol id="dice-d8"   viewBox="0 0 100 100"><path d="M50 6 L90 50 L50 94 L10 50 Z"/></symbol>
+    <symbol id="dice-d10"  viewBox="0 0 100 100"><path d="M50 8 L82 32 L50 94 L18 32 Z"/></symbol>
+    <symbol id="dice-d12"  viewBox="0 0 100 100"><path d="M50 8 L92 38 L76 90 L24 90 L8 38 Z"/></symbol>
+    <symbol id="dice-d20"  viewBox="0 0 100 100"><path d="M50 8 L85 28 L85 72 L50 92 L15 72 L15 28 Z"/></symbol>
+    <symbol id="dice-d100" viewBox="0 0 120 100">
+      <path d="M32 10 L58 32 L32 94 L6 32 Z"/>
+      <path d="M88 10 L114 32 L88 94 L62 32 Z"/>
     </symbol>
   </defs>
 </svg>
@@ -9594,7 +9596,13 @@ const app = {
     let html = '<div class="dice-view view-padding-bottom">';
 
     // Dice display (with per-die shape)
-    html += `<div class="dice-display shape-d${ds.selectedDie}" id="diceDisplay"><span class="dice-display-label">d${ds.selectedDie}</span></div>`;
+    {
+      const dVb = ds.selectedDie === 100 ? '0 0 120 100' : '0 0 100 100';
+      html += `<div class="dice-display dice-d${ds.selectedDie}" id="diceDisplay">
+        <svg class="dice-svg" viewBox="${dVb}" preserveAspectRatio="xMidYMid meet"><use href="#dice-d${ds.selectedDie}"></use></svg>
+        <span class="dice-display-label">d${ds.selectedDie}</span>
+      </div>`;
+    }
 
     // Dice selector
     html += '<div class="dice-selector">';
@@ -9718,87 +9726,82 @@ const app = {
       overlay.appendChild(sub);
     }
 
-    // Create die elements with per-shape polygon
+    // Build hand-drawn SVG dice. Each die uses the #dice-dN symbol with
+    // the rough filter already applied via CSS.
     const dieEls = [];
     const dieNumEls = [];
-    rolls.forEach((_, i) => {
+    const viewBox = dieSize === 100 ? '0 0 120 100' : '0 0 100 100';
+    rolls.forEach(() => {
       const die = document.createElement('div');
-      die.className = `dice-anim-die shape-d${dieSize}`;
-      const numEl = document.createElement('span');
-      numEl.className = 'dice-num';
-      numEl.textContent = '?';
-      die.appendChild(numEl);
+      die.className = `dice-anim-die dice-d${dieSize}`;
+      die.innerHTML = `
+        <svg class="dice-svg" viewBox="${viewBox}" preserveAspectRatio="xMidYMid meet">
+          <use href="#dice-d${dieSize}"></use>
+        </svg>
+        <span class="dice-num">?</span>`;
       tray.appendChild(die);
       dieEls.push(die);
-      dieNumEls.push(numEl);
+      dieNumEls.push(die.querySelector('.dice-num'));
     });
 
     document.body.appendChild(overlay);
 
-    // Phase 1: Tumble with random numbers (600ms)
-    const tumbleInterval = setInterval(() => {
-      dieEls.forEach((d, idx) => {
-        if (!d.classList.contains('settled')) {
-          dieNumEls[idx].textContent = Math.floor(Math.random() * dieSize) + 1;
+    // Shared helpers
+    const intervals = [];
+    const renderTotal = () => {
+      const kept = rolls.filter((_, j) => opts.droppedIndex === undefined || j !== opts.droppedIndex);
+      const sum = kept.reduce((a, b) => a + b, 0);
+      const total = sum + (opts.bonus || 0);
+      totalEl.textContent = total + (opts.bonus ? ` (${sum}${opts.bonus >= 0 ? '+' : ''}${opts.bonus})` : '');
+      totalEl.classList.add('visible');
+    };
+    const fadeOut = () => {
+      overlay.style.animation = 'fadeOut 0.3s ease forwards';
+      setTimeout(() => { overlay.remove(); if (opts.onDone) opts.onDone(); }, 300);
+    };
+
+    // Wobble & Settle per die with a small stagger. During the wobble the
+    // number cycles through random values to sell the "rolling" feel.
+    const WOBBLE_MS = 1000;
+    const STAGGER_MS = 90;
+    rolls.forEach((val, i) => {
+      const die = dieEls[i];
+      const numEl = dieNumEls[i];
+      const rand = setInterval(() => {
+        numEl.textContent = Math.floor(Math.random() * dieSize) + 1;
+      }, 55);
+      intervals.push(rand);
+      // Start the wobble with its stagger
+      setTimeout(() => die.classList.add('rolling'), i * STAGGER_MS);
+      // Settle: lock the real number and add crit/fumble/dropped classes
+      setTimeout(() => {
+        clearInterval(rand);
+        numEl.textContent = val;
+        die.classList.remove('rolling');
+        die.classList.add('settled');
+        if (opts.droppedIndex !== undefined && i === opts.droppedIndex) die.classList.add('dropped');
+        if (dieSize === 20 && val === 20) die.classList.add('crit');
+        if (dieSize === 20 && val === 1) die.classList.add('fumble');
+        // After the last die settles, reveal the total
+        if (i === rolls.length - 1) {
+          setTimeout(() => { renderTotal(); setTimeout(fadeOut, 1200); }, 200);
         }
-      });
-    }, 60);
+      }, i * STAGGER_MS + WOBBLE_MS);
+    });
 
-    // Phase 2: Settle dice one by one
-    const settleDelay = Math.min(200, 600 / rolls.length);
-    setTimeout(() => {
-      clearInterval(tumbleInterval);
-      rolls.forEach((val, i) => {
-        setTimeout(() => {
-          const d = dieEls[i];
-          dieNumEls[i].textContent = val;
-          d.classList.add('settled');
-          if (opts.droppedIndex !== undefined && i === opts.droppedIndex) d.classList.add('dropped');
-          if (dieSize === 20 && val === 20) d.classList.add('crit');
-          if (dieSize === 20 && val === 1) d.classList.add('fumble');
-
-          // After last die settles, show total
-          if (i === rolls.length - 1) {
-            setTimeout(() => {
-              overlay.classList.add('settling');
-              const kept = rolls.filter((_, j) => opts.droppedIndex === undefined || j !== opts.droppedIndex);
-              const total = kept.reduce((a, b) => a + b, 0) + (opts.bonus || 0);
-              totalEl.textContent = total + (opts.bonus ? ` (${kept.reduce((a,b)=>a+b,0)}${opts.bonus >= 0 ? '+' : ''}${opts.bonus})` : '');
-              totalEl.classList.add('visible');
-
-              // Auto-dismiss
-              setTimeout(() => {
-                overlay.style.animation = 'fadeOut 0.3s ease forwards';
-                setTimeout(() => {
-                  overlay.remove();
-                  if (opts.onDone) opts.onDone();
-                }, 300);
-              }, 1200);
-            }, 200);
-          }
-        }, i * settleDelay);
-      });
-    }, 600);
-
-    // Tap to skip animation
+    // Tap anywhere to skip
     overlay.onclick = () => {
-      clearInterval(tumbleInterval);
+      intervals.forEach(clearInterval);
       dieEls.forEach((d, i) => {
         dieNumEls[i].textContent = rolls[i];
+        d.classList.remove('rolling');
         d.classList.add('settled');
         if (opts.droppedIndex !== undefined && i === opts.droppedIndex) d.classList.add('dropped');
         if (dieSize === 20 && rolls[i] === 20) d.classList.add('crit');
         if (dieSize === 20 && rolls[i] === 1) d.classList.add('fumble');
       });
-      overlay.classList.add('settling');
-      const kept = rolls.filter((_, j) => opts.droppedIndex === undefined || j !== opts.droppedIndex);
-      const total = kept.reduce((a, b) => a + b, 0) + (opts.bonus || 0);
-      totalEl.textContent = total + (opts.bonus ? ` (${kept.reduce((a,b)=>a+b,0)}${opts.bonus >= 0 ? '+' : ''}${opts.bonus})` : '');
-      totalEl.classList.add('visible');
-      setTimeout(() => {
-        overlay.style.animation = 'fadeOut 0.3s ease forwards';
-        setTimeout(() => { overlay.remove(); if (opts.onDone) opts.onDone(); }, 300);
-      }, 800);
+      renderTotal();
+      setTimeout(fadeOut, 800);
     };
   },
 
