@@ -3756,17 +3756,19 @@ h1, h2, h3, h4 {
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
-.combat-ico .ico-sub {
-  position: absolute;
-  bottom: 8%;
-  left: 0; right: 0;
-  text-align: center;
-  font-family: 'Caveat', cursive;
-  font-weight: 600;
-  font-size: 0.75rem;
-  color: var(--c-ink-faint);
-  line-height: 1;
+/* Shapes with strokes crossing the center (bolt) get a bone-colored halo
+   behind the number so it reads cleanly. The halo sits BETWEEN the stroke
+   and the number via a text-shadow trick — much simpler than a bg element. */
+.combat-ico.init .ico-value,
+.combat-ico.hd   .ico-value {
+  text-shadow:
+    0 0 6px var(--c-bg),
+    0 0 6px var(--c-bg),
+    0 0 4px var(--c-bg),
+    0 0 4px var(--c-bg),
+    0 0 2px var(--c-bg);
 }
+.combat-ico .ico-sub { display: none; } /* "d8" now lives in the label below */
 .combat-ico-cell .combat-ico-label {
   display: block;
   font-family: 'Caveat', cursive;
@@ -4148,7 +4150,7 @@ h1, h2, h3, h4 {
       <path d="M30 3 L10 28 L22 28 L18 49 L38 24 L26 24 L30 3 Z"/>
     </symbol>
     <symbol id="shape-dice" viewBox="0 0 48 52" preserveAspectRatio="xMidYMid meet">
-      <path d="M24 3 L44 16 L44 36 L24 49 L4 36 L4 16 Z M24 3 L24 49 M4 16 L44 16 M4 36 L44 36"/>
+      <path d="M24 3 L44 16 L44 36 L24 49 L4 36 L4 16 Z"/>
     </symbol>
     <symbol id="shape-square" viewBox="0 0 48 48" preserveAspectRatio="none">
       <rect x="2" y="2" width="44" height="44" rx="3" ry="3"/>
@@ -5076,9 +5078,8 @@ const app = {
           <div class="combat-ico hd">
             <svg class="ico-shape" viewBox="0 0 48 52"><use href="#shape-dice"/></svg>
             <span class="ico-value" style="font-size:0.95rem">${currentHitDice}/${maxHitDice}</span>
-            <span class="ico-sub">${this.esc(ch.hitDice || 'd8')}</span>
           </div>
-          <span class="combat-ico-label">Hit Dice</span>
+          <span class="combat-ico-label">Hit Dice <span style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--c-ink-faint);letter-spacing:0;font-weight:500">${this.esc(ch.hitDice || 'd8')}</span></span>
         </div>
       </div>`;
 
