@@ -2651,7 +2651,7 @@ h1, h2, h3, h4 {
 
 <input type="file" id="imageUpload" class="hidden-input" accept="image/*">
 
-<script src="gamedata.js?v=v0.9-sm0.2-tc0.2-sh0.2-st2.0.3v01-zp2.0.3v01-bk0.2-cm0.2-hn0.2-mg0.2-os0.2-hx1.0-bb-splitafflict-hexcant"></script>
+<script src="gamedata.js?v=v0.9-sm0.2-tc0.2-sh0.2-st2.0.3v01-zp2.0.3v01-bk0.2-cm0.2-hn0.2-mg0.2-os0.2-hx1.0-bb-splitafflict-hexcant2"></script>
 <script src="gmdata.js"></script>
 <script>
 /* =============================================================
@@ -2974,15 +2974,11 @@ const app = {
     if (afflFeat && legacyAfflRe.test(afflFeat.description || '')) {
       afflFeat.description = 'You start knowing 2 Afflictions (Withered and Frenzied by default). Use Bubble, Bubble! during a Safe Rest to swap them.';
     }
-    // Hex: was previously a flat feature with the cantrip mechanic inline.
-    // Now it's a proper class-specific cantrip in SPELLS.classSpecific.
-    // Rewrite the feature description to be a one-liner pointer, and make
-    // sure the cantrip exists in the character's spells list.
-    const legacyHexRe = /Reach\s*4.*1d4\+LVL/i;
-    const hexFeat = c.abilities.find(a => a.name === 'Hex');
-    if (hexFeat && legacyHexRe.test(hexFeat.description || '')) {
-      hexFeat.description = 'Learn the Hex cantrip.';
-    }
+    // Hex: was previously an L1 feature with the cantrip mechanic inline.
+    // Now it lives only as a class-specific cantrip in SPELLS.classSpecific,
+    // so remove the duplicate ability entry and push the cantrip into spells.
+    const hexIdx = c.abilities.findIndex(a => a.name === 'Hex');
+    if (hexIdx >= 0) c.abilities.splice(hexIdx, 1);
     const hexCantrip = (data.spells?.classSpecific?.spells || []).find(sp => sp.name === 'Hex' && sp.class === 'Hexbinder');
     if (hexCantrip && !c.spells.find(sp => sp.name === 'Hex')) {
       c.spells.push({
