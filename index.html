@@ -1258,10 +1258,29 @@ h3 { font-size: 1.1rem; }
 @keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
 @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
 
+/* Row that puts the dice tray + any modifier (e.g. "−1") side by side */
+.dice-anim-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
 .dice-anim-tray {
   display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;
-  max-width: 340px; margin-bottom: 18px;
+  max-width: 300px;
   perspective: 500px;
+}
+.dice-anim-modifier {
+  font-family: 'Fraunces', Georgia, serif;
+  font-variation-settings: "opsz" 144;
+  font-weight: 600;
+  font-size: 2rem;
+  color: var(--c-ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  padding: 0 4px;
+  letter-spacing: -0.01em;
 }
 .dice-anim-die {
   position: relative;
@@ -1327,10 +1346,11 @@ h3 { font-size: 1.1rem; }
   font-family: 'Fraunces', Georgia, serif;
   font-variation-settings: "opsz" 144;
   font-weight: 600;
-  font-size: 2.6rem;
-  color: var(--c-primary);
+  font-size: 3.4rem;
+  color: var(--c-ink);
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
+  line-height: 1;
   opacity: 0;
   transform: scale(0.6);
   transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -1343,6 +1363,17 @@ h3 { font-size: 1.1rem; }
   margin-top: 6px;
   text-align: center;
 }
+.dice-anim-dismiss-hint {
+  font-family: 'Caveat', cursive;
+  font-size: 1rem;
+  color: var(--c-bg);
+  opacity: 0;
+  margin-top: 18px;
+  text-align: center;
+  letter-spacing: 0.02em;
+  transition: opacity 0.4s ease 0.4s;
+}
+.dice-anim-dismiss-hint.visible { opacity: 0.7; }
 
 .dice-selector {
   display: flex;
@@ -9711,9 +9742,20 @@ const app = {
     labelEl.textContent = label;
     overlay.appendChild(labelEl);
 
+    // Row: tray of dice + modifier (e.g. "−1") shown to the right of the dice
+    // so it reads as "[die] − 1" rather than being buried in the total.
+    const rollRow = document.createElement('div');
+    rollRow.className = 'dice-anim-row';
     const tray = document.createElement('div');
     tray.className = 'dice-anim-tray';
-    overlay.appendChild(tray);
+    rollRow.appendChild(tray);
+    if (opts.bonus && opts.bonus !== 0) {
+      const modifier = document.createElement('div');
+      modifier.className = 'dice-anim-modifier';
+      modifier.textContent = (opts.bonus > 0 ? '+ ' : '− ') + Math.abs(opts.bonus);
+      rollRow.appendChild(modifier);
+    }
+    overlay.appendChild(rollRow);
 
     const totalEl = document.createElement('div');
     totalEl.className = 'dice-anim-total';
@@ -9725,6 +9767,12 @@ const app = {
       sub.textContent = opts.subtitle;
       overlay.appendChild(sub);
     }
+
+    // "Tap anywhere to dismiss" hint — fades in once the roll settles.
+    const dismissHint = document.createElement('div');
+    dismissHint.className = 'dice-anim-dismiss-hint';
+    dismissHint.textContent = 'Tap anywhere to dismiss';
+    overlay.appendChild(dismissHint);
 
     // Build hand-drawn SVG dice. Each die uses the #dice-dN symbol with
     // the rough filter already applied via CSS.
@@ -9752,8 +9800,11 @@ const app = {
       const kept = rolls.filter((_, j) => opts.droppedIndex === undefined || j !== opts.droppedIndex);
       const sum = kept.reduce((a, b) => a + b, 0);
       const total = sum + (opts.bonus || 0);
-      totalEl.textContent = total + (opts.bonus ? ` (${sum}${opts.bonus >= 0 ? '+' : ''}${opts.bonus})` : '');
+      // Clean final total — no parenthetical breakdown. The die + modifier
+      // already shows the formula visually to the left of this number.
+      totalEl.textContent = total;
       totalEl.classList.add('visible');
+      dismissHint.classList.add('visible');
     };
     const fadeOut = () => {
       overlay.style.animation = 'fadeOut 0.3s ease forwards';
@@ -9782,15 +9833,21 @@ const app = {
         if (opts.droppedIndex !== undefined && i === opts.droppedIndex) die.classList.add('dropped');
         if (dieSize === 20 && val === 20) die.classList.add('crit');
         if (dieSize === 20 && val === 1) die.classList.add('fumble');
-        // After the last die settles, reveal the total
+        // After the last die settles, reveal the total. Overlay stays on
+        // screen until the user taps — no auto-dismiss.
         if (i === rolls.length - 1) {
-          setTimeout(() => { renderTotal(); setTimeout(fadeOut, 1200); }, 200);
+          setTimeout(renderTotal, 200);
         }
       }, i * STAGGER_MS + WOBBLE_MS);
     });
 
-    // Tap anywhere to skip
+    // Tap anywhere: if dice are still rolling, settle them instantly; if the
+    // total is already shown, dismiss the overlay.
     overlay.onclick = () => {
+      if (totalEl.classList.contains('visible')) {
+        fadeOut();
+        return;
+      }
       intervals.forEach(clearInterval);
       dieEls.forEach((d, i) => {
         dieNumEls[i].textContent = rolls[i];
@@ -9801,7 +9858,6 @@ const app = {
         if (dieSize === 20 && rolls[i] === 1) d.classList.add('fumble');
       });
       renderTotal();
-      setTimeout(fadeOut, 800);
     };
   },
 
