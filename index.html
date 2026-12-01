@@ -3752,6 +3752,34 @@ h1, h2, h3, h4 {
   color: var(--c-ink-faint);
   letter-spacing: 0.04em;
 }
+
+/* Split-tap stat cells: top zone rolls a stat check, bottom zone rolls a
+   save. A thin hairline makes the split legible without a visible button. */
+.stat-cell.split-tap { padding: 0; cursor: default; }
+.stat-cell.split-tap .stat-check-zone,
+.stat-cell.split-tap .stat-save-zone {
+  position: relative; z-index: 2;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  text-align: center;
+}
+.stat-cell.split-tap .stat-check-zone {
+  padding: 12px 6px 8px;
+  border-radius: 6px 6px 0 0;
+}
+.stat-cell.split-tap .stat-save-zone {
+  padding: 6px 6px 8px;
+  border-top: 1px dashed color-mix(in srgb, currentColor 16%, transparent);
+  border-radius: 0 0 6px 6px;
+}
+.stat-cell.split-tap.stat-str .stat-save-zone { border-top-color: color-mix(in srgb, var(--c-str) 30%, transparent); }
+.stat-cell.split-tap.stat-dex .stat-save-zone { border-top-color: color-mix(in srgb, var(--c-dex) 30%, transparent); }
+.stat-cell.split-tap.stat-int .stat-save-zone { border-top-color: color-mix(in srgb, var(--c-int) 30%, transparent); }
+.stat-cell.split-tap.stat-wil .stat-save-zone { border-top-color: color-mix(in srgb, var(--c-wil) 30%, transparent); }
+.stat-cell.split-tap .stat-check-zone:active,
+.stat-cell.split-tap .stat-save-zone:active {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
 .stat-cell .stat-save .adv { color: inherit; }
 .stat-cell.stat-str .stat-save .adv { color: var(--c-str); }
 .stat-cell.stat-dex .stat-save .adv { color: var(--c-dex); }
@@ -4999,47 +5027,52 @@ const app = {
     // ====== GENERAL TAB: Attributes + Vitals + Skills ======
     if (tab === 'general') {
 
-    // Stats — hand-drawn stat-cells with wobble frame, icon stamp, Caveat label
-    html += '<div class="section-title">Attributes</div>';
-    html += '<div class="stats-grid">';
+    // Build the Attributes block as a string so we can place it AFTER Wounds —
+    // Vitals (HP/Mana/Wounds) go at the top of the General tab so the eye
+    // doesn't have to jump between stats and vitals and back.
+    let attrsHtml = '<div class="section-title">Attributes</div>';
+    attrsHtml += '<div class="stats-grid">';
     ['STR', 'DEX', 'INT', 'WIL'].forEach(s => {
       const val = stats[s] || 0;
       const sLow = s.toLowerCase();
       const saveIcon = saves[s] === 'advantage' ? '<span class="adv">▲ Adv</span>'
         : saves[s] === 'disadvantage' ? '<span class="dis">▼ Dis</span>' : 'Save';
       const statLabel = s.charAt(0) + s.slice(1).toLowerCase();
-      html += `
-        <div class="stat-cell stat-${sLow}">
+      attrsHtml += `
+        <div class="stat-cell stat-${sLow} split-tap">
           <svg class="stat-frame" viewBox="0 0 48 48" preserveAspectRatio="none"><use href="#shape-square"/></svg>
           <svg class="stat-icon-corner"><use href="#icon-${sLow}"/></svg>
-          <div class="stat-lbl">${statLabel}</div>
-          <div class="stat-val">
-            ${editMode ? `<button class="tracker-btn minus" style="width:22px;height:22px;font-size:0.7rem;padding:0" onclick="app.adjustStat('${s}',-1)">-</button>` : ''}
-            <span>${val >= 0 ? '+' : ''}${val}</span>
-            ${editMode ? `<button class="tracker-btn plus" style="width:22px;height:22px;font-size:0.7rem;padding:0" onclick="app.adjustStat('${s}',1)">+</button>` : ''}
+          <div class="stat-check-zone" onclick="app.rollStatCheck('${s}')" title="Tap for ${s} check">
+            <div class="stat-lbl">${statLabel}</div>
+            <div class="stat-val">
+              ${editMode ? `<button class="tracker-btn minus" style="width:22px;height:22px;font-size:0.7rem;padding:0" onclick="event.stopPropagation();app.adjustStat('${s}',-1)">-</button>` : ''}
+              <span>${val >= 0 ? '+' : ''}${val}</span>
+              ${editMode ? `<button class="tracker-btn plus" style="width:22px;height:22px;font-size:0.7rem;padding:0" onclick="event.stopPropagation();app.adjustStat('${s}',1)">+</button>` : ''}
+            </div>
           </div>
-          <div class="stat-save">${saveIcon}</div>
+          <div class="stat-save-zone" onclick="app.rollSave('${s}')" title="Tap for ${s} save">
+            <div class="stat-save">${saveIcon}</div>
+          </div>
         </div>`;
     });
-    html += '</div>';
+    attrsHtml += '</div>';
 
     // Tiefling/Infernal Legacy: player chooses which neutral save becomes advantaged.
-    // Shown as a prompt button when unset, or as an info strip + "Change" button once picked.
     if (aMods.neutralSaveAdvantaged) {
       if (!ch.neutralSaveAdv) {
-        html += `<div style="margin-top:8px;padding:8px 12px;background:var(--gold);color:var(--leather-dark);border-radius:6px;display:flex;align-items:center;gap:8px">
-          <div style="flex:1;font-size:0.78rem;font-weight:bold">${this.icon('warning', 14)} Pick your boosted save (${this.esc(ch.ancestry)})</div>
-          <button class="btn btn-small" style="background:var(--leather-dark);color:var(--parchment);font-weight:bold" onclick="app.neutralSavePickerModal()">Pick Save</button>
+        attrsHtml += `<div style="margin-top:8px;padding:8px 12px;background:var(--c-primary-soft);color:var(--c-primary);border-radius:6px;display:flex;align-items:center;gap:8px">
+          <div style="flex:1;font-size:0.78rem;font-weight:600">${this.icon('warning', 14)} Pick your boosted save (${this.esc(ch.ancestry)})</div>
+          <button class="btn btn-gold btn-small" onclick="app.neutralSavePickerModal()">Pick Save</button>
         </div>`;
       } else {
-        html += `<div style="margin-top:6px;padding:6px 10px;background:var(--parchment);border:1px dashed var(--gold);border-radius:6px;display:flex;align-items:center;gap:8px;font-size:0.72rem;color:var(--ink-light)">
-          <span style="flex:1">${this.esc(ch.ancestry)}: <strong style="color:var(--gold)">${this.esc(ch.neutralSaveAdv)}</strong> save is advantaged</span>
+        attrsHtml += `<div style="margin-top:6px;padding:6px 10px;background:var(--c-surface);border:1px dashed var(--c-primary);border-radius:6px;display:flex;align-items:center;gap:8px;font-size:0.72rem;color:var(--c-ink-soft)">
+          <span style="flex:1">${this.esc(ch.ancestry)}: <strong style="color:var(--c-primary)">${this.esc(ch.neutralSaveAdv)}</strong> save is advantaged</span>
           <button class="btn btn-secondary btn-small" style="font-size:0.68rem;padding:3px 8px" onclick="app.neutralSavePickerModal()">Change</button>
         </div>`;
       }
     }
 
-    // HP, Temp HP, Armor, Initiative
+    // Vitals (HP / Mana / Wounds) come first on the General tab.
     html += '<div class="section-title">Vitals</div>';
     const hp = ch.hp ?? ch.maxHp ?? 10;
     const maxHp = ch.maxHp ?? 10;
@@ -5105,6 +5138,11 @@ const app = {
     }
     html += '</div></div>';
 
+    // Attributes land right under Wounds — they share the same stat-color
+    // palette as the combat strip and skills that follow, so the eye stays
+    // in the same visual world from here down.
+    html += attrsHtml;
+
     // Combat Strip — Armor shield, Temp HP heart, Init bolt, Hit Dice d8.
     // All 4 shapes are tappable; they open an adjust popup via showAdjust.
     const armorInfo = this.calculateArmor(ch);
@@ -5113,7 +5151,7 @@ const app = {
     const initVal = ch.initiative ?? stats.DEX ?? 0;
     html += `
       <div class="combat-strip">
-        <div class="combat-ico-cell armor" onclick="app.showAdjust('armor')" title="${this.esc(armorInfo.breakdown.join(' · '))}">
+        <div class="combat-ico-cell armor" onclick="app.armorTap()" title="${this.esc(armorInfo.breakdown.join(' · '))}">
           <div class="combat-ico armor">
             <svg class="ico-shape" viewBox="0 0 48 52"><use href="#shape-shield"/></svg>
             <span class="ico-value">${armorInfo.total}</span>
@@ -5127,14 +5165,14 @@ const app = {
           </div>
           <span class="combat-ico-label">Temp HP</span>
         </div>
-        <div class="combat-ico-cell init" onclick="app.showAdjust('initiative')">
+        <div class="combat-ico-cell init" onclick="app.rollInitiative()" title="Tap to roll initiative (d20 ${initVal >= 0 ? '+' : ''}${initVal})">
           <div class="combat-ico init">
             <svg class="ico-shape" viewBox="0 0 48 52"><use href="#shape-bolt"/></svg>
             <span class="ico-value">${initVal >= 0 ? '+' : ''}${initVal}</span>
           </div>
           <span class="combat-ico-label">Init</span>
         </div>
-        <div class="combat-ico-cell hd" onclick="app.showAdjust('hitDice')">
+        <div class="combat-ico-cell hd" onclick="app.rollHitDiceMenu()" title="Tap to spend Hit Dice and heal">
           <div class="combat-ico hd">
             <svg class="ico-shape" viewBox="0 0 48 52"><use href="#shape-dice"/></svg>
             <span class="ico-value" style="font-size:0.95rem">${currentHitDice}/${maxHitDice}</span>
@@ -5158,20 +5196,6 @@ const app = {
         <button class="adj-minus" onclick="app.applyAdjust('armor',-1)">&minus;</button>
         <button class="adj-plus" onclick="app.applyAdjust('armor',1)">&plus;</button>
         <button class="adj-cancel" onclick="app.hideAdjust('armor')">${this.icon('close', 12)}</button>
-      </div>
-      <div class="tracker-row adjust-row" id="adjust-initiative" style="display:none">
-        <span class="tracker-label">Init ±</span>
-        <input type="number" id="adj-initiative-val" placeholder="0" inputmode="numeric" onkeydown="if(event.key==='Enter')app.applyAdjust('initiative',1)">
-        <button class="adj-minus" onclick="app.applyAdjust('initiative',-1)">&minus;</button>
-        <button class="adj-plus" onclick="app.applyAdjust('initiative',1)">&plus;</button>
-        <button class="adj-cancel" onclick="app.hideAdjust('initiative')">${this.icon('close', 12)}</button>
-      </div>
-      <div class="tracker-row adjust-row" id="adjust-hitDice" style="display:none">
-        <span class="tracker-label">Hit Dice</span>
-        <input type="number" id="adj-hitDice-val" placeholder="0" inputmode="numeric" min="0" onkeydown="if(event.key==='Enter')app.applyAdjust('hitDice',1)">
-        <button class="adj-minus" onclick="app.applyAdjust('hitDice',-1)">&minus;</button>
-        <button class="adj-plus" onclick="app.applyAdjust('hitDice',1)">&plus;</button>
-        <button class="adj-cancel" onclick="app.hideAdjust('hitDice')">${this.icon('close', 12)}</button>
       </div>
       ${armorInfo.isAuto ? `<div style="font-size:0.65rem;color:var(--c-ink-faint);text-align:center;margin:4px 0 8px">Armor: ${armorInfo.breakdown.map(b => this.esc(b)).join(' · ')}</div>` : ''}`;
 
@@ -5706,10 +5730,8 @@ const app = {
       hp: (d) => this.adjustHP(d),
       tempHp: (d) => this.adjustTempHP(d),
       mana: (d) => this.adjustMana(d),
-      hitDice: (d) => this.adjustHitDice(d),
       gold: (d) => this.adjustGold(d),
       armor: (d) => this.adjustArmor(d),
-      initiative: (d) => this.adjustInitiative(d),
       combatHp: (d) => this.adjustHP(d),
       combatTempHp: (d) => this.adjustTempHP(d),
       combatMana: (d) => this.adjustMana(d),
@@ -8563,6 +8585,245 @@ const app = {
     });
   },
 
+  // Stat card tap → show a small action picker: Stat Check vs Saving Throw.
+  // The Save row reflects the character's class save advantage / disadvantage
+  // (and ancestry mods like Celestial / Fiendkin) so the player knows what
+  // kind of roll will happen before tapping.
+  statRollMenu(stat) {
+    const ch = this.getChar();
+    if (!ch) return;
+    const mod = (ch.stats && ch.stats[stat]) || 0;
+    const modStr = mod >= 0 ? `+${mod}` : `${mod}`;
+    const { advStat, disStat } = this._resolveSaveMods(ch);
+    let saveLabel = 'Saving Throw';
+    let savePill = '';
+    if (advStat === stat && disStat === stat) {
+      saveLabel = 'Saving Throw';
+    } else if (advStat === stat) {
+      savePill = '<span style="font-family:\'Caveat\',cursive;font-size:0.95rem;color:var(--c-dex);margin-left:6px">▲ Advantage</span>';
+    } else if (disStat === stat) {
+      savePill = '<span style="font-family:\'Caveat\',cursive;font-size:0.95rem;color:var(--c-danger);margin-left:6px">▼ Disadvantage</span>';
+    }
+    this.showModal(`
+      <h3>${stat} Roll</h3>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+        <button class="btn btn-secondary btn-block" style="justify-content:space-between;text-align:left;gap:12px;padding:14px 16px" onclick="app.closeModal();app.rollStatCheck('${stat}')">
+          <span>Stat Check</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:var(--c-ink-faint)">d20 ${modStr}</span>
+        </button>
+        <button class="btn btn-secondary btn-block" style="justify-content:space-between;text-align:left;gap:12px;padding:14px 16px;flex-wrap:wrap" onclick="app.closeModal();app.rollSave('${stat}')">
+          <span>${saveLabel}${savePill}</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:var(--c-ink-faint)">d20 ${modStr}</span>
+        </button>
+      </div>
+      <div class="modal-buttons" style="margin-top:14px">
+        <button class="btn btn-secondary btn-block" onclick="app.closeModal()">Cancel</button>
+      </div>
+    `);
+  },
+
+  // Returns which stat has advantage / disadvantage on saves after applying
+  // ancestry mods (Celestial strips the dis; Fiendkin promotes a chosen save).
+  _resolveSaveMods(ch) {
+    const data = this.getData();
+    const classData = (data.classes || []).find(c => c.name === ch.className);
+    const rawSaves = ch.saves || classData?.saves || {};
+    let advStat = rawSaves.advantaged || null;
+    let disStat = rawSaves.disadvantaged || null;
+    const ancestryData = (data.ancestries || []).find(a => a.name === ch.ancestry);
+    const aMods = (ancestryData && ancestryData.statMods) || {};
+    if (aMods.disadvantagedSaveNeutral && disStat) disStat = null;
+    if (aMods.neutralSaveAdvantaged && ch.neutralSaveAdv) advStat = ch.neutralSaveAdv;
+    return { advStat, disStat };
+  },
+
+  // Tap the shield in the combat strip. In edit mode a tap opens the adjust
+  // popup so the GM/player can buff armor temporarily; otherwise it shows the
+  // breakdown as a toast so you know where the number comes from.
+  armorTap() {
+    const ch = this.getChar();
+    if (!ch) return;
+    if (this.state.editMode) { this.showAdjust('armor'); return; }
+    const info = this.calculateArmor(ch);
+    if (info.breakdown && info.breakdown.length) this.toast(`Armor ${info.total}: ${info.breakdown.join(' · ')}`);
+    else this.toast(`Armor ${info.total}`);
+  },
+
+  // Tap the dice shape → prompt "spend X hit dice". Each die is rolled, the
+  // total + STR mod heals HP, and the spent HD decrement currentHitDice.
+  // Not editable manually (Diego: HD changes only via rolls or Safe Rest).
+  rollHitDiceMenu() {
+    const ch = this.getChar();
+    if (!ch) return;
+    const maxHD = Math.max(0, (ch.level || 1) + (ch.hitDiceMaxMod || 0));
+    const cur = ch.currentHitDice ?? maxHD;
+    if (cur <= 0) { this.toast('No Hit Dice left — take a Safe Rest.'); return; }
+    this._hdSpendCount = 1;
+    this._renderHitDiceModal();
+  },
+
+  _renderHitDiceModal() {
+    const ch = this.getChar();
+    if (!ch) return;
+    const maxHD = Math.max(0, (ch.level || 1) + (ch.hitDiceMaxMod || 0));
+    const cur = ch.currentHitDice ?? maxHD;
+    const die = ch.hitDice || 'd8';
+    const strMod = ch.stats?.STR ?? 0;
+    const n = Math.min(this._hdSpendCount || 1, cur);
+    this._hdSpendCount = n;
+    const body = `
+      <h3>Spend Hit Dice</h3>
+      <div style="text-align:center;padding:10px 4px 2px">
+        <div style="font-family:'Caveat',cursive;font-size:1.1rem;color:var(--c-ink-soft);line-height:1">Available</div>
+        <div style="font-family:'Fraunces',serif;font-weight:600;font-size:1.8rem;color:var(--c-ink);margin:2px 0 14px">${cur}/${maxHD} <span style="font-family:'JetBrains Mono',monospace;font-size:1rem;color:var(--c-danger);font-weight:700">${die}</span></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:16px;margin:4px 0 16px">
+        <button class="btn btn-secondary btn-icon" onclick="app._hdSpendCount=Math.max(1,(app._hdSpendCount||1)-1);app._renderHitDiceModal()" style="width:44px;height:44px;font-size:1.4rem;padding:0;border-radius:999px">−</button>
+        <div style="font-family:'Fraunces',serif;font-weight:600;font-size:2.2rem;color:var(--c-ink);min-width:70px;text-align:center;font-variant-numeric:tabular-nums">${n}${die}</div>
+        <button class="btn btn-secondary btn-icon" onclick="app._hdSpendCount=Math.min(${cur},(app._hdSpendCount||1)+1);app._renderHitDiceModal()" style="width:44px;height:44px;font-size:1.4rem;padding:0;border-radius:999px">+</button>
+      </div>
+      <div style="text-align:center;font-family:'Caveat',cursive;font-size:1.05rem;color:var(--c-ink-soft);margin-bottom:14px">
+        Heals ${n}${die} ${strMod >= 0 ? '+' : '−'} ${Math.abs(strMod)} STR
+      </div>
+      <div class="modal-buttons" style="gap:10px">
+        <button class="btn btn-secondary btn-block" onclick="app.closeModal()">Cancel</button>
+        <button class="btn btn-gold btn-block" onclick="app.closeModal();app.rollHitDice(${n})">Roll &amp; Heal</button>
+      </div>`;
+    this.showModal(body);
+  },
+
+  rollHitDice(count) {
+    const ch = this.getChar();
+    if (!ch) return;
+    const dieStr = ch.hitDice || 'd8';
+    const dieSize = parseInt(dieStr.replace(/\D/g, ''), 10) || 8;
+    const strMod = ch.stats?.STR ?? 0;
+    const rolls = [];
+    for (let i = 0; i < count; i++) rolls.push(Math.floor(Math.random() * dieSize) + 1);
+    const sum = rolls.reduce((a, b) => a + b, 0);
+    const healed = Math.max(0, sum + strMod);
+    const maxHp = ch.maxHp ?? 10;
+    const newHp = Math.min(maxHp, (ch.hp ?? maxHp) + healed);
+    const maxHD = Math.max(0, (ch.level || 1) + (ch.hitDiceMaxMod || 0));
+    const newHD = Math.max(0, (ch.currentHitDice ?? maxHD) - count);
+    this.animateDice(rolls, dieSize, {
+      label: `Hit Dice · Heal`,
+      bonus: strMod,
+      onDone: () => {
+        this.updateChar({ hp: newHp, currentHitDice: newHD });
+        this.toast(`Healed ${healed} HP — ${count} ${dieStr} spent`);
+        this.render();
+      }
+    });
+  },
+
+  // Safe Rest: restore HP + Mana to max, recover half max HD (min 1), reduce
+  // Wounds by 1. Shows a confirmation modal first.
+  safeRestMenu() {
+    const ch = this.getChar();
+    if (!ch) return;
+    const maxHp = ch.maxHp ?? 10;
+    const curHp = ch.hp ?? maxHp;
+    const maxMana = ch.maxMana ?? 0;
+    const curMana = ch.mana ?? maxMana;
+    const maxHD = Math.max(0, (ch.level || 1) + (ch.hitDiceMaxMod || 0));
+    const curHD = ch.currentHitDice ?? maxHD;
+    const curWounds = ch.wounds ?? 0;
+    const nextWounds = Math.max(0, curWounds - 1);
+    // Build a change row only when there's an actual delta — if the value is
+    // already at max/0, surface it as "already at max" instead of a →.
+    const row = (label, cur, next, max, color) => {
+      const atMax = cur === next;
+      const value = atMax
+        ? `<span style="color:var(--c-ink-faint);font-weight:500">${cur}${max !== undefined ? '/' + max : ''}</span>`
+        : `<span style="color:var(--c-ink-faint)">${cur}${max !== undefined ? '/' + max : ''}</span> <span style="color:var(--c-ink-faint);margin:0 4px">→</span> <strong style="color:${color}">${next}${max !== undefined ? '/' + max : ''}</strong>`;
+      return `<div style="display:flex;justify-content:space-between;align-items:baseline;font-family:'Inter',sans-serif;font-size:0.86rem"><span style="color:var(--c-ink-soft)">${label}</span><span style="font-variant-numeric:tabular-nums">${value}</span></div>`;
+    };
+    const body = `
+      <h3>Safe Rest</h3>
+      <div style="display:flex;flex-direction:column;gap:8px;background:var(--c-surface-2);border:1px solid var(--c-border);border-radius:10px;padding:14px 16px;margin:4px 0 16px">
+        ${row('HP', curHp, maxHp, maxHp, '#3a7d3f')}
+        ${maxMana > 0 ? row('Mana', curMana, maxMana, maxMana, '#3a7fcf') : ''}
+        ${row('Hit Dice', curHD, maxHD, maxHD, 'var(--c-danger)')}
+        ${row('Wounds', curWounds, nextWounds, undefined, 'var(--c-danger)')}
+      </div>
+      <div class="modal-buttons" style="gap:10px">
+        <button class="btn btn-secondary btn-block" onclick="app.closeModal()">Cancel</button>
+        <button class="btn btn-gold btn-block" onclick="app.closeModal();app.safeRest()">Rest</button>
+      </div>`;
+    this.showModal(body);
+  },
+
+  safeRest() {
+    const ch = this.getChar();
+    if (!ch) return;
+    const maxHp = ch.maxHp ?? 10;
+    const maxMana = ch.maxMana ?? 0;
+    const maxHD = Math.max(0, (ch.level || 1) + (ch.hitDiceMaxMod || 0));
+    const nextWounds = Math.max(0, (ch.wounds ?? 0) - 1);
+    // Full restore of HP, Mana, and Hit Dice.
+    this.updateChar({ hp: maxHp, mana: maxMana, currentHitDice: maxHD, wounds: nextWounds, tempHp: 0 });
+    this.toast('Safely rested');
+    this.render();
+  },
+
+  // Tap the init shape in the combat strip → roll d20 + init modifier.
+  // Init is derived (DEX + background/feature bonuses applied at creation and
+  // on level-up), never manually edited. If a class ancestry or ability has an
+  // "initiative advantage" flag (e.g., Elf trait), the roll uses advantage.
+  rollInitiative() {
+    const ch = this.getChar();
+    if (!ch) return;
+    const mod = ch.initiative ?? ch.stats?.DEX ?? 0;
+    const data = this.getData();
+    const ancestryData = (data.ancestries || []).find(a => a.name === ch.ancestry);
+    const hasInitAdv = !!(ancestryData && ancestryData.statMods && ancestryData.statMods.initiativeAdvantage);
+    if (hasInitAdv) {
+      const r1 = Math.floor(Math.random() * 20) + 1;
+      const r2 = Math.floor(Math.random() * 20) + 1;
+      const droppedIndex = r1 <= r2 ? 0 : 1;
+      this.animateDice([r1, r2], 20, { label: 'Initiative · Advantage', bonus: mod, droppedIndex });
+    } else {
+      const roll = Math.floor(Math.random() * 20) + 1;
+      this.animateDice([roll], 20, { label: 'Initiative', bonus: mod });
+    }
+  },
+
+  rollStatCheck(stat) {
+    const ch = this.getChar();
+    if (!ch) return;
+    const mod = (ch.stats && ch.stats[stat]) || 0;
+    const roll = Math.floor(Math.random() * 20) + 1;
+    this.animateDice([roll], 20, {
+      label: `${stat} Check`,
+      bonus: mod,
+    });
+  },
+
+  rollSave(stat) {
+    const ch = this.getChar();
+    if (!ch) return;
+    const mod = (ch.stats && ch.stats[stat]) || 0;
+    const { advStat, disStat } = this._resolveSaveMods(ch);
+    const hasAdv = advStat === stat;
+    const hasDis = disStat === stat;
+    // Adv + Dis cancel out (keeps the Nimble rules sane)
+    if (hasAdv && !hasDis) {
+      const r1 = Math.floor(Math.random() * 20) + 1;
+      const r2 = Math.floor(Math.random() * 20) + 1;
+      const droppedIndex = r1 <= r2 ? 0 : 1;
+      this.animateDice([r1, r2], 20, { label: `${stat} Save · Advantage`, bonus: mod, droppedIndex });
+    } else if (hasDis && !hasAdv) {
+      const r1 = Math.floor(Math.random() * 20) + 1;
+      const r2 = Math.floor(Math.random() * 20) + 1;
+      const droppedIndex = r1 >= r2 ? 0 : 1;
+      this.animateDice([r1, r2], 20, { label: `${stat} Save · Disadvantage`, bonus: mod, droppedIndex });
+    } else {
+      const roll = Math.floor(Math.random() * 20) + 1;
+      this.animateDice([roll], 20, { label: `${stat} Save`, bonus: mod });
+    }
+  },
+
   toggleCollapsible(el) {
     el.classList.toggle('open');
     const body = el.nextElementSibling;
@@ -8704,6 +8965,10 @@ const app = {
     const editIcon = this.icon('edit', 16);
     const rows = [];
     const inEdit = this.state.editMode;
+    // Safe Rest — always visible (gameplay action, not an edit)
+    rows.push(`<button class="btn btn-gold btn-block" style="justify-content:flex-start;gap:12px;text-align:left" onclick="app.closeModal();app.safeRestMenu()">
+      ${this.icon('fire', 16)} Safe Rest
+    </button>`);
     // Edit Character / Done Editing — always visible
     rows.push(`<button class="btn btn-secondary btn-block" style="justify-content:flex-start;gap:12px;text-align:left" onclick="app.closeModal();app.toggleEditMode()">
       ${editIcon} ${editLabel}
