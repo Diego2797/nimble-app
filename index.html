@@ -23,7 +23,7 @@
      JetBrains Mono for stat numbers and meta. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
 
 <!-- Firebase SDK (loaded as ES modules from Google CDN).
      Exposes a handful of helpers via window.firebaseSync so the main (non-module)
@@ -3630,6 +3630,265 @@ h1, h2, h3, h4 {
 .btn.btn-retrain:hover { background: var(--c-surface); }
 
 /* ============================================================
+   CÓDICE PHASE 8 — Hand-drawn stats, combat shapes, compact skills
+   ============================================================ */
+
+/* Big attribute cells — each one is a hand-drawn rectangle with the
+   stat's icon stamped top-left, Caveat label, Fraunces value, Caveat save. */
+.stat-cell {
+  position: relative;
+  padding: 10px 6px 8px;
+  text-align: center;
+  background: var(--c-surface);
+  border-radius: 6px;
+  min-height: 86px;
+}
+.stat-cell.stat-str { background: color-mix(in srgb, var(--c-str-soft) 55%, var(--c-surface)); }
+.stat-cell.stat-dex { background: color-mix(in srgb, var(--c-dex-soft) 55%, var(--c-surface)); }
+.stat-cell.stat-int { background: color-mix(in srgb, var(--c-int-soft) 55%, var(--c-surface)); }
+.stat-cell.stat-wil { background: color-mix(in srgb, var(--c-wil-soft) 70%, var(--c-surface)); }
+.stat-cell .stat-frame {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  filter: url(#rough-stat);
+  pointer-events: none;
+}
+.stat-cell.stat-str .stat-frame { stroke: var(--c-str); }
+.stat-cell.stat-dex .stat-frame { stroke: var(--c-dex); }
+.stat-cell.stat-int .stat-frame { stroke: var(--c-int); }
+.stat-cell.stat-wil .stat-frame { stroke: var(--c-wil); }
+.stat-cell .stat-icon-corner {
+  position: absolute;
+  top: 7px; left: 7px;
+  width: 15px; height: 15px;
+  opacity: 0.75;
+  z-index: 2;
+  pointer-events: none;
+}
+.stat-cell.stat-str .stat-icon-corner { color: var(--c-str); }
+.stat-cell.stat-dex .stat-icon-corner { color: var(--c-dex); }
+.stat-cell.stat-int .stat-icon-corner { color: var(--c-int); }
+.stat-cell.stat-wil .stat-icon-corner { color: var(--c-wil); }
+.stat-cell .stat-lbl {
+  position: relative; z-index: 2;
+  font-family: 'Caveat', cursive;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+.stat-cell.stat-str .stat-lbl { color: var(--c-str); }
+.stat-cell.stat-dex .stat-lbl { color: var(--c-dex); }
+.stat-cell.stat-int .stat-lbl { color: var(--c-int); }
+.stat-cell.stat-wil .stat-lbl { color: var(--c-wil); }
+.stat-cell .stat-val {
+  position: relative; z-index: 2;
+  font-family: 'Fraunces', Georgia, serif;
+  font-variation-settings: "opsz" 144;
+  font-weight: 600;
+  font-size: 1.7rem;
+  line-height: 1;
+  margin: 4px 0 5px;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.stat-cell .stat-save {
+  position: relative; z-index: 2;
+  font-family: 'Caveat', cursive;
+  font-weight: 600;
+  font-size: 0.78rem;
+  line-height: 1;
+  color: var(--c-ink-faint);
+  letter-spacing: 0.04em;
+}
+.stat-cell .stat-save .adv { color: inherit; }
+.stat-cell.stat-str .stat-save .adv { color: var(--c-str); }
+.stat-cell.stat-dex .stat-save .adv { color: var(--c-dex); }
+.stat-cell.stat-int .stat-save .adv { color: var(--c-int); }
+.stat-cell.stat-wil .stat-save .adv { color: var(--c-wil); }
+.stat-cell .stat-save .dis { color: var(--c-danger); }
+
+/* Combat strip: 4 hand-drawn shapes (shield, heart, bolt, dice) in a row */
+.combat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 10px 0 14px;
+  padding: 4px 0;
+}
+.combat-ico-cell {
+  text-align: center;
+  cursor: pointer;
+}
+.combat-ico {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-width: 68px;
+  margin: 0 auto;
+}
+.combat-ico .ico-shape {
+  width: 100%; height: 100%;
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  filter: url(#rough);
+}
+.combat-ico.armor .ico-shape { stroke: var(--c-ink); }
+.combat-ico.temp  .ico-shape { stroke: var(--c-danger); }
+.combat-ico.init  .ico-shape { stroke: var(--c-dex); }
+.combat-ico.hd    .ico-shape { stroke: var(--c-danger); }
+.combat-ico .ico-value {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  font-size: 1.2rem;
+  color: var(--c-ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.combat-ico .ico-sub {
+  position: absolute;
+  bottom: 8%;
+  left: 0; right: 0;
+  text-align: center;
+  font-family: 'Caveat', cursive;
+  font-weight: 600;
+  font-size: 0.75rem;
+  color: var(--c-ink-faint);
+  line-height: 1;
+}
+.combat-ico-cell .combat-ico-label {
+  display: block;
+  font-family: 'Caveat', cursive;
+  font-weight: 600;
+  font-size: 1rem;
+  margin-top: 2px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+.combat-ico-cell.armor .combat-ico-label { color: var(--c-ink); }
+.combat-ico-cell.temp  .combat-ico-label { color: var(--c-danger); }
+.combat-ico-cell.init  .combat-ico-label { color: var(--c-dex); }
+.combat-ico-cell.hd    .combat-ico-label { color: var(--c-danger); }
+
+/* Compact hand-drawn skills — 5-col grid, icon + bonus inside, Caveat name below. */
+.skills-grid-compact {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px 6px;
+  margin: 6px 0 16px;
+}
+.skill-cell-compact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  position: relative;
+  cursor: pointer;
+}
+.skill-cell-compact .skill-box {
+  width: 100%;
+  max-width: 56px;
+  aspect-ratio: 1 / 1;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: 3px 3px 1px;
+  position: relative;
+}
+.skill-cell-compact .box-frame {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.skill-cell-compact.v-a .box-frame { filter: url(#rough-a); }
+.skill-cell-compact.v-b .box-frame { filter: url(#rough-b); }
+.skill-cell-compact.v-c .box-frame { filter: url(#rough-c); }
+.skill-cell-compact.v-d .box-frame { filter: url(#rough-d); }
+.skill-cell-compact.stat-str .box-frame { stroke: var(--c-str); }
+.skill-cell-compact.stat-dex .box-frame { stroke: var(--c-dex); }
+.skill-cell-compact.stat-int .box-frame { stroke: var(--c-int); }
+.skill-cell-compact.stat-wil .box-frame { stroke: var(--c-wil); }
+.skill-cell-compact .skill-icon {
+  width: 11px;
+  height: 11px;
+  justify-self: start;
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+.skill-cell-compact.stat-str .skill-icon { color: var(--c-str); }
+.skill-cell-compact.stat-dex .skill-icon { color: var(--c-dex); }
+.skill-cell-compact.stat-int .skill-icon { color: var(--c-int); }
+.skill-cell-compact.stat-wil .skill-icon { color: var(--c-wil); }
+.skill-cell-compact .skill-bonus {
+  font-family: 'Fraunces', Georgia, serif;
+  font-variation-settings: "opsz" 144;
+  font-weight: 600;
+  font-size: 1.2rem;
+  line-height: 1;
+  text-align: center;
+  align-self: center;
+  font-variant-numeric: tabular-nums;
+  margin-top: -4px;
+  position: relative;
+  z-index: 2;
+}
+.skill-cell-compact.stat-str .skill-bonus.pos { color: var(--c-str); }
+.skill-cell-compact.stat-dex .skill-bonus.pos { color: var(--c-dex); }
+.skill-cell-compact.stat-int .skill-bonus.pos { color: var(--c-int); }
+.skill-cell-compact.stat-wil .skill-bonus.pos { color: var(--c-wil); }
+.skill-cell-compact .skill-bonus.neg { color: var(--c-danger); }
+.skill-cell-compact .skill-bonus.zero { color: var(--c-ink-faint); }
+.skill-cell-compact .skill-name-below {
+  font-family: 'Caveat', cursive;
+  font-weight: 600;
+  font-size: 0.82rem;
+  text-align: center;
+  line-height: 1;
+  margin-top: 1px;
+  letter-spacing: 0.01em;
+}
+.skill-cell-compact.stat-str .skill-name-below { color: var(--c-str); }
+.skill-cell-compact.stat-dex .skill-name-below { color: var(--c-dex); }
+.skill-cell-compact.stat-int .skill-name-below { color: var(--c-int); }
+.skill-cell-compact.stat-wil .skill-name-below { color: var(--c-wil); }
+/* Skill points invested — ink badge with the exact count ("+1", "+4"). */
+.skill-cell-compact .pts-badge {
+  position: absolute;
+  top: -5px;
+  right: 2px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  background: var(--c-ink);
+  color: var(--c-bg);
+  border: 1.5px solid var(--c-bg);
+  border-radius: 999px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 0.58rem;
+  line-height: 14px;
+  text-align: center;
+  letter-spacing: -0.02em;
+  z-index: 3;
+  box-sizing: border-box;
+}
+
+/* ============================================================
    CÓDICE PHASE 7 — HP/Mana/Wounds bare + skills grouped by stat
    ============================================================ */
 
@@ -3832,6 +4091,70 @@ h1, h2, h3, h4 {
 </style>
 </head>
 <body>
+
+<!-- ============================================================
+     CÓDICE PHASE 8 — Global SVG defs: filters + symbols
+     Used by hand-drawn stat/skill frames and combat-strip shapes.
+     ============================================================ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="turbulence" baseFrequency="0.035" numOctaves="2" seed="4" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.4"/>
+    </filter>
+    <filter id="rough-a" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="turbulence" baseFrequency="0.04" numOctaves="2" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.6"/>
+    </filter>
+    <filter id="rough-b" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="turbulence" baseFrequency="0.05" numOctaves="2" seed="13" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.2"/>
+    </filter>
+    <filter id="rough-c" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="turbulence" baseFrequency="0.03" numOctaves="3" seed="21" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8"/>
+    </filter>
+    <filter id="rough-d" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="turbulence" baseFrequency="0.06" numOctaves="2" seed="31" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.3"/>
+    </filter>
+    <filter id="rough-stat" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="turbulence" baseFrequency="0.028" numOctaves="2" seed="42" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.7"/>
+    </filter>
+
+    <symbol id="icon-str" viewBox="0 0 24 24">
+      <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+        d="M7 11v6a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-6M7 11c0-1 .5-2 1.5-2.5M9 11V7.5a1.5 1.5 0 0 1 3 0V11M12 11V6a1.5 1.5 0 0 1 3 0v5M15 11V7a1.5 1.5 0 0 1 2.5-1.1M17.5 11v-1.2"/>
+    </symbol>
+    <symbol id="icon-dex" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M13 2 4 14h6l-2 8 10-13h-7l2-7z"/>
+    </symbol>
+    <symbol id="icon-int" viewBox="0 0 24 24">
+      <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+        d="M5 5c0-1.1.9-2 2-2h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5zM5 5v12M19 5v12M8 8h8M8 12h8M8 16h5"/>
+    </symbol>
+    <symbol id="icon-wil" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 2.5c.8 3 3.4 4.3 4.8 7 1.6 3.1.3 7.6-4.8 9-4.6-.3-6.9-4.4-5.2-8.1 1.2-2.5 3.4-3.1 3.8-6 .7 2.5-.7 4-1.4 5.5 0-2.4 1.3-4 2.8-7.4z"/>
+    </symbol>
+
+    <symbol id="shape-shield" viewBox="0 0 48 52" preserveAspectRatio="xMidYMid meet">
+      <path d="M24 3 L44 9 L44 24 Q44 42 24 50 Q4 42 4 24 L4 9 Z"/>
+    </symbol>
+    <symbol id="shape-heart" viewBox="0 0 48 48" preserveAspectRatio="xMidYMid meet">
+      <path d="M24 44 C 10 34, 3 24, 3 15 C 3 8, 8 3, 14 3 C 18 3, 22 6, 24 10 C 26 6, 30 3, 34 3 C 40 3, 45 8, 45 15 C 45 24, 38 34, 24 44 Z"/>
+    </symbol>
+    <symbol id="shape-bolt" viewBox="0 0 48 52" preserveAspectRatio="xMidYMid meet">
+      <path d="M30 3 L10 28 L22 28 L18 49 L38 24 L26 24 L30 3 Z"/>
+    </symbol>
+    <symbol id="shape-dice" viewBox="0 0 48 52" preserveAspectRatio="xMidYMid meet">
+      <path d="M24 3 L44 16 L44 36 L24 49 L4 36 L4 16 Z M24 3 L24 49 M4 16 L44 16 M4 36 L44 36"/>
+    </symbol>
+    <symbol id="shape-square" viewBox="0 0 48 48" preserveAspectRatio="none">
+      <rect x="2" y="2" width="44" height="44" rx="3" ry="3"/>
+    </symbol>
+  </defs>
+</svg>
 
 <div id="app">
   <div class="app-header" id="appHeader">
@@ -4614,22 +4937,26 @@ const app = {
     // ====== GENERAL TAB: Attributes + Vitals + Skills ======
     if (tab === 'general') {
 
-    // Stats
+    // Stats — hand-drawn stat-cells with wobble frame, icon stamp, Caveat label
     html += '<div class="section-title">Attributes</div>';
     html += '<div class="stats-grid">';
     ['STR', 'DEX', 'INT', 'WIL'].forEach(s => {
       const val = stats[s] || 0;
-      const saveIcon = saves[s] === 'advantage' ? '<span class="adv">&#9650; Adv</span>'
-        : saves[s] === 'disadvantage' ? '<span class="dis">&#9660; Dis</span>' : '';
+      const sLow = s.toLowerCase();
+      const saveIcon = saves[s] === 'advantage' ? '<span class="adv">▲ Adv</span>'
+        : saves[s] === 'disadvantage' ? '<span class="dis">▼ Dis</span>' : 'Save';
+      const statLabel = s.charAt(0) + s.slice(1).toLowerCase();
       html += `
-        <div class="stat-box stat-${s.toLowerCase()}">
-          <div class="stat-label">${s}</div>
-          <div class="stat-value" style="display:flex;align-items:center;gap:2px">
+        <div class="stat-cell stat-${sLow}">
+          <svg class="stat-frame" viewBox="0 0 48 48" preserveAspectRatio="none"><use href="#shape-square"/></svg>
+          <svg class="stat-icon-corner"><use href="#icon-${sLow}"/></svg>
+          <div class="stat-lbl">${statLabel}</div>
+          <div class="stat-val">
             ${editMode ? `<button class="tracker-btn minus" style="width:22px;height:22px;font-size:0.7rem;padding:0" onclick="app.adjustStat('${s}',-1)">-</button>` : ''}
             <span>${val >= 0 ? '+' : ''}${val}</span>
             ${editMode ? `<button class="tracker-btn plus" style="width:22px;height:22px;font-size:0.7rem;padding:0" onclick="app.adjustStat('${s}',1)">+</button>` : ''}
           </div>
-          <div class="stat-save">${saveIcon || 'Save'}</div>
+          <div class="stat-save">${saveIcon}</div>
         </div>`;
     });
     html += '</div>';
@@ -4678,61 +5005,7 @@ const app = {
         </div>
       </div>` : ''}`;
 
-    html += `
-      <div class="tracker-row">
-        <span class="tracker-label">Temp HP</span>
-        <div class="tracker-controls">
-          <span class="tracker-value tappable" onclick="app.showAdjust('tempHp')">${ch.tempHp || 0}</span>
-        </div>
-      </div>
-      <div class="tracker-row adjust-row" id="adjust-tempHp" style="display:none">
-        <span class="tracker-label"></span>
-        <input type="number" id="adj-tempHp-val" placeholder="0" inputmode="numeric" min="0" onkeydown="if(event.key==='Enter')app.applyAdjust('tempHp',1)">
-        <button class="adj-minus" onclick="app.applyAdjust('tempHp',-1)">&minus;</button>
-        <button class="adj-plus" onclick="app.applyAdjust('tempHp',1)">&plus;</button>
-        <button class="adj-cancel" onclick="app.hideAdjust('tempHp')">${this.icon('close', 12)}</button>
-      </div>`;
-
-    const armorInfo = this.calculateArmor(ch);
-    html += `
-      <div class="tracker-row">
-        <span class="tracker-label" title="${this.esc(armorInfo.breakdown.join(' · '))}" style="cursor:help">Armor${armorInfo.isAuto ? ' <span style="font-size:0.55rem;color:var(--gold)">AUTO</span>' : ''}</span>
-        <div class="tracker-controls">
-          ${editMode ? `<button class="tracker-btn minus" onclick="app.adjustArmor(-1)">-</button>` : ''}
-          <span class="tracker-value">${armorInfo.total}</span>
-          ${editMode ? `<button class="tracker-btn plus" onclick="app.adjustArmor(1)">+</button>` : ''}
-        </div>
-      </div>
-      ${armorInfo.isAuto ? `<div style="font-size:0.65rem;color:var(--ink-light);margin:-6px 0 6px 0;padding-left:4px">${armorInfo.breakdown.map(b => this.esc(b)).join(' · ')}</div>` : ''}`;
-
-    html += `
-      <div class="tracker-row">
-        <span class="tracker-label">Initiative</span>
-        <div class="tracker-controls">
-          ${editMode ? `<button class="tracker-btn minus" onclick="app.adjustInitiative(-1)">-</button>` : ''}
-          <span class="tracker-value">${ch.initiative ?? stats.DEX ?? 0}</span>
-          ${editMode ? `<button class="tracker-btn plus" onclick="app.adjustInitiative(1)">+</button>` : ''}
-        </div>
-      </div>`;
-
-    // Wounds (6 main + any bonus wounds from background/abilities) — compact strip
-    const bonusWounds = this.getBonusWounds(ch);
-    const totalWoundSlots = 6 + bonusWounds;
-    const wounds = ch.wounds || 0;
-    html += '<div class="wounds-strip"><span class="label">Wounds</span>';
-    if (bonusWounds > 0) html += `<span class="bonus-badge">+${bonusWounds}</span>`;
-    html += '<div class="circles">';
-    for (let i = 1; i <= totalWoundSlots; i++) {
-      const isBonus = i > 6;
-      const filled = i <= wounds ? 'filled' : '';
-      const death = i === totalWoundSlots ? 'death' : '';
-      const bonus = isBonus ? 'bonus' : '';
-      const icon = (i === totalWoundSlots) ? (i <= wounds ? '&#128128;' : '&#9760;') : (i <= wounds ? '&#10006;' : '');
-      html += `<div class="wound-circle ${filled} ${death} ${bonus}" onclick="app.setWounds(${i})">${icon}</div>`;
-    }
-    html += '</div></div>';
-
-    // Mana
+    // Mana (now right below HP to match mockup order)
     if (usesMana) {
       const mana = ch.mana ?? ch.maxMana ?? 0;
       const maxMana = ch.maxMana ?? 0;
@@ -4753,23 +5026,93 @@ const app = {
         </div>`;
     }
 
-    // Hit Dice
+    // Wounds (6 main + any bonus wounds from background/abilities) — compact strip
+    const bonusWounds = this.getBonusWounds(ch);
+    const totalWoundSlots = 6 + bonusWounds;
+    const wounds = ch.wounds || 0;
+    html += '<div class="wounds-strip"><span class="label">Wounds</span>';
+    if (bonusWounds > 0) html += `<span class="bonus-badge">+${bonusWounds}</span>`;
+    html += '<div class="circles">';
+    for (let i = 1; i <= totalWoundSlots; i++) {
+      const isBonus = i > 6;
+      const filled = i <= wounds ? 'filled' : '';
+      const death = i === totalWoundSlots ? 'death' : '';
+      const bonus = isBonus ? 'bonus' : '';
+      const icon = (i === totalWoundSlots) ? (i <= wounds ? '&#128128;' : '&#9760;') : (i <= wounds ? '&#10006;' : '');
+      html += `<div class="wound-circle ${filled} ${death} ${bonus}" onclick="app.setWounds(${i})">${icon}</div>`;
+    }
+    html += '</div></div>';
+
+    // Combat Strip — Armor shield, Temp HP heart, Init bolt, Hit Dice d8.
+    // All 4 shapes are tappable; they open an adjust popup via showAdjust.
+    const armorInfo = this.calculateArmor(ch);
     const maxHitDice = Math.max(0, (ch.level || 1) + (ch.hitDiceMaxMod || 0));
     const currentHitDice = ch.currentHitDice ?? maxHitDice;
+    const initVal = ch.initiative ?? stats.DEX ?? 0;
     html += `
-      <div class="tracker-row">
-        <span class="tracker-label">Hit Dice</span>
-        <div class="tracker-controls">
-          <span class="tracker-value tappable" onclick="app.showAdjust('hitDice')">${currentHitDice} / ${maxHitDice} ${this.esc(ch.hitDice || 'd8')}</span>
+      <div class="combat-strip">
+        <div class="combat-ico-cell armor" onclick="app.showAdjust('armor')" title="${this.esc(armorInfo.breakdown.join(' · '))}">
+          <div class="combat-ico armor">
+            <svg class="ico-shape" viewBox="0 0 48 52"><use href="#shape-shield"/></svg>
+            <span class="ico-value">${armorInfo.total}</span>
+          </div>
+          <span class="combat-ico-label">Armor</span>
         </div>
+        <div class="combat-ico-cell temp" onclick="app.showAdjust('tempHp')">
+          <div class="combat-ico temp">
+            <svg class="ico-shape" viewBox="0 0 48 48"><use href="#shape-heart"/></svg>
+            <span class="ico-value">${ch.tempHp || 0}</span>
+          </div>
+          <span class="combat-ico-label">Temp HP</span>
+        </div>
+        <div class="combat-ico-cell init" onclick="app.showAdjust('initiative')">
+          <div class="combat-ico init">
+            <svg class="ico-shape" viewBox="0 0 48 52"><use href="#shape-bolt"/></svg>
+            <span class="ico-value">${initVal >= 0 ? '+' : ''}${initVal}</span>
+          </div>
+          <span class="combat-ico-label">Init</span>
+        </div>
+        <div class="combat-ico-cell hd" onclick="app.showAdjust('hitDice')">
+          <div class="combat-ico hd">
+            <svg class="ico-shape" viewBox="0 0 48 52"><use href="#shape-dice"/></svg>
+            <span class="ico-value" style="font-size:0.95rem">${currentHitDice}/${maxHitDice}</span>
+            <span class="ico-sub">${this.esc(ch.hitDice || 'd8')}</span>
+          </div>
+          <span class="combat-ico-label">Hit Dice</span>
+        </div>
+      </div>`;
+
+    // Adjust rows for all 4 combat strip items (hidden until tapped).
+    html += `
+      <div class="tracker-row adjust-row" id="adjust-tempHp" style="display:none">
+        <span class="tracker-label">Temp HP</span>
+        <input type="number" id="adj-tempHp-val" placeholder="0" inputmode="numeric" min="0" onkeydown="if(event.key==='Enter')app.applyAdjust('tempHp',1)">
+        <button class="adj-minus" onclick="app.applyAdjust('tempHp',-1)">&minus;</button>
+        <button class="adj-plus" onclick="app.applyAdjust('tempHp',1)">&plus;</button>
+        <button class="adj-cancel" onclick="app.hideAdjust('tempHp')">${this.icon('close', 12)}</button>
+      </div>
+      <div class="tracker-row adjust-row" id="adjust-armor" style="display:none">
+        <span class="tracker-label">Armor ±</span>
+        <input type="number" id="adj-armor-val" placeholder="0" inputmode="numeric" onkeydown="if(event.key==='Enter')app.applyAdjust('armor',1)">
+        <button class="adj-minus" onclick="app.applyAdjust('armor',-1)">&minus;</button>
+        <button class="adj-plus" onclick="app.applyAdjust('armor',1)">&plus;</button>
+        <button class="adj-cancel" onclick="app.hideAdjust('armor')">${this.icon('close', 12)}</button>
+      </div>
+      <div class="tracker-row adjust-row" id="adjust-initiative" style="display:none">
+        <span class="tracker-label">Init ±</span>
+        <input type="number" id="adj-initiative-val" placeholder="0" inputmode="numeric" onkeydown="if(event.key==='Enter')app.applyAdjust('initiative',1)">
+        <button class="adj-minus" onclick="app.applyAdjust('initiative',-1)">&minus;</button>
+        <button class="adj-plus" onclick="app.applyAdjust('initiative',1)">&plus;</button>
+        <button class="adj-cancel" onclick="app.hideAdjust('initiative')">${this.icon('close', 12)}</button>
       </div>
       <div class="tracker-row adjust-row" id="adjust-hitDice" style="display:none">
-        <span class="tracker-label"></span>
+        <span class="tracker-label">Hit Dice</span>
         <input type="number" id="adj-hitDice-val" placeholder="0" inputmode="numeric" min="0" onkeydown="if(event.key==='Enter')app.applyAdjust('hitDice',1)">
         <button class="adj-minus" onclick="app.applyAdjust('hitDice',-1)">&minus;</button>
         <button class="adj-plus" onclick="app.applyAdjust('hitDice',1)">&plus;</button>
         <button class="adj-cancel" onclick="app.hideAdjust('hitDice')">${this.icon('close', 12)}</button>
-      </div>`;
+      </div>
+      ${armorInfo.isAuto ? `<div style="font-size:0.65rem;color:var(--c-ink-faint);text-align:center;margin:4px 0 8px">Armor: ${armorInfo.breakdown.map(b => this.esc(b)).join(' · ')}</div>` : ''}`;
 
     // Generic Pick Sections — renders each class pick-array (Afflictions,
     // Mystic Marks, Lesser/Greater Invocations, Sacred Graces, Thrill of the
@@ -4780,41 +5123,55 @@ const app = {
     // from classData.levels by matching feature-name patterns.
     html += this._renderAllPickSections(ch, classData, data, stats);
 
-    // Skills — grouped by stat (STR, DEX, INT, WIL) with stat-color accents
+    // Skills — compact hand-drawn chips, 5-col grid ordered by stat.
+    // Each chip: stat icon stamp + Fraunces bonus centered + Caveat name below.
+    // Chips with invested skill points get an ink badge with the exact count.
     html += '<div class="section-title">Skills</div>';
     const charSkills = ch.skillBonuses || {};
+    // Fixed order: STR, DEX, INT, WIL — matches official sheet grouping.
     const statOrder = ['STR', 'DEX', 'INT', 'WIL'];
-    const skillsByStat = { STR: [], DEX: [], INT: [], WIL: [] };
-    skills.forEach(sk => {
-      if (skillsByStat[sk.stat]) skillsByStat[sk.stat].push(sk);
-    });
+    const orderedSkills = [];
     statOrder.forEach(stat => {
-      const group = skillsByStat[stat];
-      if (!group || group.length === 0) return;
-      const sLow = stat.toLowerCase();
-      html += `<div class="skills-stat-group stat-${sLow}">
-        <div class="skills-stat-header"><span class="dot"></span>${stat} Skills</div>
-        <div class="skills-grid">`;
-      group.forEach(sk => {
-        const base = stats[sk.stat] || 0;
-        const bonus = (charSkills[sk.name] || 0);
-        const total = base + bonus;
-        const cls = total > 0 ? 'pos' : (total < 0 ? 'neg' : 'zero');
-        html += `
-          <div class="skill-item stat-${sLow}" onclick="app.rollSkill('${sk.name}', ${total})">
-            <div>
-              <div class="skill-name">${sk.name}</div>
-              ${bonus > 0 ? `<div class="skill-stat">+${bonus} pts</div>` : ''}
-            </div>
-            <div style="display:flex;align-items:center;gap:6px">
-              ${editMode ? `<button class="tracker-btn minus" style="width:24px;height:24px;font-size:0.75rem" onclick="event.stopPropagation();app.adjustSkillBonus('${sk.name}',-1)">-</button>` : ''}
-              <div class="skill-bonus ${cls}">${total >= 0 ? '+' : ''}${total}</div>
-              ${editMode ? `<button class="tracker-btn plus" style="width:24px;height:24px;font-size:0.75rem" onclick="event.stopPropagation();app.adjustSkillBonus('${sk.name}',1)">+</button>` : ''}
-            </div>
-          </div>`;
-      });
-      html += `</div></div>`;
+      skills.filter(sk => sk.stat === stat).forEach(sk => orderedSkills.push(sk));
     });
+    // Rotate v-a / v-b / v-c / v-d so no two boxes share the same wobble pattern.
+    const variants = ['v-a', 'v-b', 'v-c', 'v-d'];
+    html += '<div class="skills-grid-compact">';
+    orderedSkills.forEach((sk, i) => {
+      const sLow = sk.stat.toLowerCase();
+      const base = stats[sk.stat] || 0;
+      const bonus = (charSkills[sk.name] || 0);
+      const total = base + bonus;
+      const cls = total > 0 ? 'pos' : (total < 0 ? 'neg' : 'zero');
+      const variant = variants[i % variants.length];
+      const ptsBadge = bonus > 0 ? `<span class="pts-badge">+${bonus}</span>` : '';
+      html += `
+        <div class="skill-cell-compact stat-${sLow} ${variant}" onclick="app.rollSkill('${sk.name}', ${total})">
+          <div class="skill-box">
+            <svg class="box-frame" viewBox="0 0 48 48" preserveAspectRatio="none"><use href="#shape-square"/></svg>
+            ${ptsBadge}
+            <svg class="skill-icon"><use href="#icon-${sLow}"/></svg>
+            <div class="skill-bonus ${cls}">${total >= 0 ? '+' : ''}${total}</div>
+          </div>
+          <div class="skill-name-below">${sk.name}</div>
+        </div>`;
+    });
+    html += '</div>';
+    if (editMode) {
+      html += '<div style="display:flex;flex-direction:column;gap:4px;margin-bottom:12px">';
+      orderedSkills.forEach(sk => {
+        const bonus = (charSkills[sk.name] || 0);
+        html += `<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:var(--c-surface);border:1px solid var(--c-border);border-radius:6px">
+          <span style="font-size:0.82rem">${sk.name} <span style="font-size:0.65rem;color:var(--c-ink-faint)">(${sk.stat})</span></span>
+          <span style="display:flex;align-items:center;gap:6px">
+            <button class="tracker-btn minus" style="width:24px;height:24px;font-size:0.75rem" onclick="app.adjustSkillBonus('${sk.name}',-1)">-</button>
+            <span style="font-family:'JetBrains Mono',monospace;min-width:24px;text-align:center">+${bonus}</span>
+            <button class="tracker-btn plus" style="width:24px;height:24px;font-size:0.75rem" onclick="app.adjustSkillBonus('${sk.name}',1)">+</button>
+          </span>
+        </div>`;
+      });
+      html += '</div>';
+    }
 
     } // ====== END GENERAL TAB ======
 
@@ -5290,6 +5647,8 @@ const app = {
       mana: (d) => this.adjustMana(d),
       hitDice: (d) => this.adjustHitDice(d),
       gold: (d) => this.adjustGold(d),
+      armor: (d) => this.adjustArmor(d),
+      initiative: (d) => this.adjustInitiative(d),
       combatHp: (d) => this.adjustHP(d),
       combatTempHp: (d) => this.adjustTempHP(d),
       combatMana: (d) => this.adjustMana(d),
