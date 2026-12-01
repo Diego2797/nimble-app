@@ -3630,6 +3630,82 @@ h1, h2, h3, h4 {
 .btn.btn-retrain:hover { background: var(--c-surface); }
 
 /* ============================================================
+   CÓDICE PHASE 7 — HP/Mana/Wounds bare + skills grouped by stat
+   ============================================================ */
+
+/* HP + Mana resource rows: no card background — they float on the
+   parchment like the mockup. Still tappable (bar + value remain). */
+.resource-bar-row {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 11px 4px;
+  margin-bottom: 2px;
+  min-height: 44px;
+}
+.resource-bar-row:hover { background: transparent; border-color: transparent; }
+.resource-bar-row:active { background: transparent; }
+
+/* Wounds row: same — no box, just the row with the circles. */
+.wounds-strip {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 11px 4px;
+  margin-bottom: 2px;
+  min-height: 44px;
+}
+
+/* Skills grouped by stat. Each group gets a colored mini-header + a
+   left stripe per skill matching the stat color. */
+.skills-stat-group { margin-bottom: 16px; }
+.skills-stat-group:last-child { margin-bottom: 0; }
+.skills-stat-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--c-ink-faint);
+  padding: 2px 2px 7px;
+}
+.skills-stat-header .dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+  background: var(--c-ink-faint);
+}
+.skills-stat-group.stat-str .skills-stat-header { color: var(--c-str); }
+.skills-stat-group.stat-str .skills-stat-header .dot { background: var(--c-str); }
+.skills-stat-group.stat-dex .skills-stat-header { color: var(--c-dex); }
+.skills-stat-group.stat-dex .skills-stat-header .dot { background: var(--c-dex); }
+.skills-stat-group.stat-int .skills-stat-header { color: var(--c-int); }
+.skills-stat-group.stat-int .skills-stat-header .dot { background: var(--c-int); }
+.skills-stat-group.stat-wil .skills-stat-header { color: var(--c-wil); }
+.skills-stat-group.stat-wil .skills-stat-header .dot { background: var(--c-wil); }
+
+/* Skill item stat variants: left stripe + bonus-number color override */
+.skill-item.stat-str { border-left: 3px solid var(--c-str); }
+.skill-item.stat-dex { border-left: 3px solid var(--c-dex); }
+.skill-item.stat-int { border-left: 3px solid var(--c-int); }
+.skill-item.stat-wil { border-left: 3px solid var(--c-wil); }
+.skill-item.stat-str .skill-bonus.pos { color: var(--c-str) !important; }
+.skill-item.stat-dex .skill-bonus.pos { color: var(--c-dex) !important; }
+.skill-item.stat-int .skill-bonus.pos { color: var(--c-int) !important; }
+.skill-item.stat-wil .skill-bonus.pos { color: var(--c-wil) !important; }
+/* "+N pts" under the skill name — subtle, only shows when invested */
+.skill-item .skill-stat {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.62rem;
+  color: var(--c-ink-faint);
+  letter-spacing: 0.04em;
+  margin-top: 2px;
+}
+
+/* ============================================================
    CÓDICE PHASE 6 — Centered sheet header + generic pick cards
    ============================================================ */
 
@@ -4704,29 +4780,41 @@ const app = {
     // from classData.levels by matching feature-name patterns.
     html += this._renderAllPickSections(ch, classData, data, stats);
 
-    // Skills
+    // Skills — grouped by stat (STR, DEX, INT, WIL) with stat-color accents
     html += '<div class="section-title">Skills</div>';
-    html += '<div class="skills-grid">';
     const charSkills = ch.skillBonuses || {};
+    const statOrder = ['STR', 'DEX', 'INT', 'WIL'];
+    const skillsByStat = { STR: [], DEX: [], INT: [], WIL: [] };
     skills.forEach(sk => {
-      const base = stats[sk.stat] || 0;
-      const bonus = (charSkills[sk.name] || 0);
-      const total = base + bonus;
-      const cls = total > 0 ? 'pos' : (total < 0 ? 'neg' : 'zero');
-      html += `
-        <div class="skill-item" onclick="app.rollSkill('${sk.name}', ${total})">
-          <div>
-            <div class="skill-name">${sk.name}</div>
-            <div class="skill-stat">${sk.stat}${bonus > 0 ? ' · +' + bonus + ' pts' : ''}</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px">
-            ${editMode ? `<button class="tracker-btn minus" style="width:24px;height:24px;font-size:0.75rem" onclick="event.stopPropagation();app.adjustSkillBonus('${sk.name}',-1)">-</button>` : ''}
-            <div class="skill-bonus ${cls}">${total >= 0 ? '+' : ''}${total}</div>
-            ${editMode ? `<button class="tracker-btn plus" style="width:24px;height:24px;font-size:0.75rem" onclick="event.stopPropagation();app.adjustSkillBonus('${sk.name}',1)">+</button>` : ''}
-          </div>
-        </div>`;
+      if (skillsByStat[sk.stat]) skillsByStat[sk.stat].push(sk);
     });
-    html += '</div>';
+    statOrder.forEach(stat => {
+      const group = skillsByStat[stat];
+      if (!group || group.length === 0) return;
+      const sLow = stat.toLowerCase();
+      html += `<div class="skills-stat-group stat-${sLow}">
+        <div class="skills-stat-header"><span class="dot"></span>${stat} Skills</div>
+        <div class="skills-grid">`;
+      group.forEach(sk => {
+        const base = stats[sk.stat] || 0;
+        const bonus = (charSkills[sk.name] || 0);
+        const total = base + bonus;
+        const cls = total > 0 ? 'pos' : (total < 0 ? 'neg' : 'zero');
+        html += `
+          <div class="skill-item stat-${sLow}" onclick="app.rollSkill('${sk.name}', ${total})">
+            <div>
+              <div class="skill-name">${sk.name}</div>
+              ${bonus > 0 ? `<div class="skill-stat">+${bonus} pts</div>` : ''}
+            </div>
+            <div style="display:flex;align-items:center;gap:6px">
+              ${editMode ? `<button class="tracker-btn minus" style="width:24px;height:24px;font-size:0.75rem" onclick="event.stopPropagation();app.adjustSkillBonus('${sk.name}',-1)">-</button>` : ''}
+              <div class="skill-bonus ${cls}">${total >= 0 ? '+' : ''}${total}</div>
+              ${editMode ? `<button class="tracker-btn plus" style="width:24px;height:24px;font-size:0.75rem" onclick="event.stopPropagation();app.adjustSkillBonus('${sk.name}',1)">+</button>` : ''}
+            </div>
+          </div>`;
+      });
+      html += `</div></div>`;
+    });
 
     } // ====== END GENERAL TAB ======
 
