@@ -3444,6 +3444,191 @@ h1, h2, h3, h4 {
   letter-spacing: -0.005em !important;
 }
 
+/* ============================================================
+   CÓDICE PHASE 5 — Resource bars + Affliction cards
+   ============================================================ */
+
+/* Resource bar rows (HP, Mana) — tappable to open adjust, with
+   a horizontal progress bar colored by percentage. */
+.resource-bar-row {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  padding: 11px 14px;
+  margin-bottom: 8px;
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.resource-bar-row:hover { border-color: var(--c-border-strong); }
+.resource-bar-row:active { background: var(--c-surface-2); }
+.resource-bar-row .label {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 0.72rem;
+  color: var(--c-ink-soft);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.resource-bar-row .value {
+  font-family: 'Fraunces', Georgia, serif;
+  font-variation-settings: "opsz" 144;
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: var(--c-ink);
+  letter-spacing: -0.005em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.resource-bar {
+  height: 11px;
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-border);
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+}
+.resource-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease, background 0.3s ease;
+  min-width: 0;
+}
+.resource-bar-fill.hp-high { background: linear-gradient(90deg, #3a7d3f, #4ea655); }
+.resource-bar-fill.hp-mid  { background: linear-gradient(90deg, #c08629, #d9ac38); }
+.resource-bar-fill.hp-low  { background: linear-gradient(90deg, #a62d25, #c8372d); }
+.resource-bar-fill.mana    { background: linear-gradient(90deg, #3a7fcf, #5aa5ea); }
+.resource-bar-fill.empty   { background: transparent; }
+
+/* Compact wounds strip (replaces the tracker-row + wounds-row combo) */
+.wounds-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  min-height: 48px;
+}
+.wounds-strip .label {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 0.72rem;
+  color: var(--c-ink-soft);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.wounds-strip .circles {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.wounds-strip .wound-circle {
+  width: 24px;
+  height: 24px;
+  font-size: 0.75rem;
+  min-width: 0;
+}
+.wounds-strip .bonus-badge {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: var(--c-primary);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Afflictions section (Hexbinder) — cards with origin pill */
+.section-title.with-count {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-title .count-hint {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.66rem;
+  font-weight: 500;
+  color: var(--c-ink-faint);
+  letter-spacing: 0.04em;
+  text-transform: none;
+  margin-left: auto;
+}
+.affliction-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-left: 3px solid var(--c-wil);
+  border-radius: 10px;
+  padding: 11px 14px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.affliction-card.open { background: var(--c-surface-2); }
+.affliction-card:hover { border-color: var(--c-border-strong); }
+.affliction-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.affliction-name {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  color: var(--c-ink);
+  letter-spacing: -0.005em;
+  font-size: 0.98rem;
+  line-height: 1.2;
+}
+.affliction-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: var(--c-ink-soft);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: 1px solid var(--c-border);
+  background: var(--c-surface);
+  flex-shrink: 0;
+}
+.affliction-badge .dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--c-primary);
+  flex-shrink: 0;
+}
+.affliction-badge.initial { color: var(--c-wil); border-color: color-mix(in srgb, var(--c-wil) 40%, var(--c-border)); background: var(--c-wil-soft); }
+.affliction-badge.initial .dot { background: var(--c-wil); }
+.affliction-desc {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.82rem;
+  color: var(--c-ink-soft);
+  line-height: 1.5;
+  margin-top: 8px;
+}
+.affliction-card:not(.open) .affliction-desc { display: none; }
+
+/* Retrain button (Supplicate / Bubble, Bubble! / etc.) — Códice-colored */
+.btn.btn-retrain {
+  background: var(--c-surface-2);
+  color: var(--c-ink);
+  border: 1px solid var(--c-border-strong);
+}
+.btn.btn-retrain:hover { background: var(--c-surface); }
+
 /* Desktop tweaks for the new system */
 @media (min-width: 900px) {
   .characters-list { padding: 24px 0; }
@@ -4260,12 +4445,13 @@ const app = {
     html += '<div class="section-title">Vitals</div>';
     const hp = ch.hp ?? ch.maxHp ?? 10;
     const maxHp = ch.maxHp ?? 10;
+    const hpPct = maxHp > 0 ? Math.max(0, Math.min(1, hp / maxHp)) : 0;
+    const hpCls = hp <= 0 ? 'empty' : hpPct >= 0.66 ? 'hp-high' : hpPct >= 0.33 ? 'hp-mid' : 'hp-low';
     html += `
-      <div class="tracker-row">
-        <span class="tracker-label">HP</span>
-        <div class="tracker-controls">
-          <span class="tracker-value tappable" onclick="app.showAdjust('hp')">${hp} / ${maxHp}</span>
-        </div>
+      <div class="resource-bar-row" onclick="app.showAdjust('hp')">
+        <span class="label">HP</span>
+        <div class="resource-bar"><div class="resource-bar-fill ${hpCls}" style="width:${(hpPct * 100).toFixed(1)}%"></div></div>
+        <span class="value">${hp}/${maxHp}</span>
       </div>
       <div class="tracker-row adjust-row" id="adjust-hp" style="display:none">
         <span class="tracker-label"></span>
@@ -4320,11 +4506,13 @@ const app = {
         </div>
       </div>`;
 
-    // Wounds (6 main + any bonus wounds from background/abilities)
+    // Wounds (6 main + any bonus wounds from background/abilities) — compact strip
     const bonusWounds = this.getBonusWounds(ch);
     const totalWoundSlots = 6 + bonusWounds;
-    html += '<div class="tracker-row"><span class="tracker-label">Wounds' + (bonusWounds > 0 ? ` <span style="font-size:0.65rem;color:var(--gold)">+${bonusWounds}</span>` : '') + '</span><div class="wounds-row">';
     const wounds = ch.wounds || 0;
+    html += '<div class="wounds-strip"><span class="label">Wounds</span>';
+    if (bonusWounds > 0) html += `<span class="bonus-badge">+${bonusWounds}</span>`;
+    html += '<div class="circles">';
     for (let i = 1; i <= totalWoundSlots; i++) {
       const isBonus = i > 6;
       const filled = i <= wounds ? 'filled' : '';
@@ -4339,12 +4527,13 @@ const app = {
     if (usesMana) {
       const mana = ch.mana ?? ch.maxMana ?? 0;
       const maxMana = ch.maxMana ?? 0;
+      const manaPct = maxMana > 0 ? Math.max(0, Math.min(1, mana / maxMana)) : 0;
+      const manaCls = mana <= 0 ? 'empty' : 'mana';
       html += `
-        <div class="tracker-row">
-          <span class="tracker-label">Mana</span>
-          <div class="tracker-controls">
-            <span class="tracker-value tappable" onclick="app.showAdjust('mana')">${mana} / ${maxMana}</span>
-          </div>
+        <div class="resource-bar-row" onclick="app.showAdjust('mana')">
+          <span class="label">Mana</span>
+          <div class="resource-bar"><div class="resource-bar-fill ${manaCls}" style="width:${(manaPct * 100).toFixed(1)}%"></div></div>
+          <span class="value">${mana}/${maxMana}</span>
         </div>
         <div class="tracker-row adjust-row" id="adjust-mana" style="display:none">
           <span class="tracker-label"></span>
@@ -4372,6 +4561,37 @@ const app = {
         <button class="adj-plus" onclick="app.applyAdjust('hitDice',1)">&plus;</button>
         <button class="adj-cancel" onclick="app.hideAdjust('hitDice')">${this.icon('close', 12)}</button>
       </div>`;
+
+    // Afflictions (Hexbinder only) — cards with origin pill (INITIAL / LVL N)
+    if (ch.className === 'Hexbinder') {
+      const afflPicks = (ch.chosenAbilities && Array.isArray(ch.chosenAbilities.afflictions)) ? ch.chosenAbilities.afflictions : [];
+      // Hexbinder affliction unlock levels: index 0,1 = L1 (initial), 2 = L3, 3 = L7, 4 = L12.
+      const afflUnlockLevels = [1, 1, 3, 7, 12];
+      const classDataForAffl = data.classes.find(c => c.name === 'Hexbinder');
+      const afflPool = (classDataForAffl && Array.isArray(classDataForAffl.afflictions)) ? classDataForAffl.afflictions : [];
+      const closedSet = this._closedAfflictions || new Set();
+      html += `<div class="section-title with-count">Afflictions<span class="count-hint">${afflPicks.length} known · INT ${stats.INT >= 0 ? '+' : ''}${stats.INT || 0} max applied</span></div>`;
+      if (afflPicks.length === 0) {
+        html += '<p style="font-size:0.8rem;color:var(--c-ink-faint);padding:4px 2px">No afflictions picked yet.</p>';
+      } else {
+        afflPicks.forEach((name, i) => {
+          const unlockLvl = afflUnlockLevels[i] || 1;
+          const badgeText = unlockLvl === 1 ? 'INITIAL' : `LVL ${unlockLvl}`;
+          const badgeCls = unlockLvl === 1 ? 'initial' : '';
+          const pool = afflPool.find(a => a.name === name);
+          const desc = pool ? pool.description : '';
+          const open = !closedSet.has(name);
+          html += `
+            <div class="affliction-card ${open ? 'open' : ''}" onclick="app.toggleAffliction('${this.esc(name).replace(/'/g, "\\'")}')">
+              <div class="affliction-header">
+                <div class="affliction-name">${this.esc(name)}</div>
+                <span class="affliction-badge ${badgeCls}"><span class="dot"></span>${badgeText}</span>
+              </div>
+              <div class="affliction-desc">${this.esc(desc)}</div>
+            </div>`;
+        });
+      }
+    }
 
     // Skills
     html += '<div class="section-title">Skills</div>';
@@ -4408,9 +4628,13 @@ const app = {
     html += '<div class="section-title">Abilities</div>';
     const abilities = ch.abilities || [];
     const spellNames = new Set((ch.spells || []).map(s => s.name));
+    // Hexbinder: afflictions now render in their own section on General tab — hide them here.
+    const afflictionNames = (ch.className === 'Hexbinder' && ch.chosenAbilities && Array.isArray(ch.chosenAbilities.afflictions))
+      ? new Set(ch.chosenAbilities.afflictions)
+      : new Set();
     const indexedAbilities = abilities
       .map((ab, idx) => ({ ab, idx }))
-      .filter(({ ab }) => !spellNames.has(ab.name));
+      .filter(({ ab }) => !spellNames.has(ab.name) && !afflictionNames.has(ab.name));
     if (indexedAbilities.length === 0) {
       html += '<p style="font-size:0.8rem;color:var(--ink-light);padding:8px 0">No abilities recorded.</p>';
     } else {
@@ -4479,7 +4703,7 @@ const app = {
     const atOrPastRetrainLevel = retrainFeat && retrainUnlockLevel !== null && (ch.level || 1) >= retrainUnlockLevel;
     if (retrainFeat && (hasRetrainAbility || hasAnyRetrainPicks || atOrPastRetrainLevel)) {
       const icon = retrainFeat.icon || '⟳';
-      html += `<button class="btn btn-small" style="background:var(--leather-dark);color:var(--parchment)" onclick="app.retrainModal()">${icon} ${this.esc(retrainFeat.name)}</button>`;
+      html += `<button class="btn btn-retrain btn-small" onclick="app.retrainModal()">${icon} ${this.esc(retrainFeat.name)}</button>`;
     }
     // Invoker of Chaos / Control: per-character spell picks are retrainable any time (e.g. during Study!).
     if (this.hasInvokerPicks(ch)) {
@@ -7704,6 +7928,15 @@ const app = {
     el.classList.toggle('open');
     const body = el.nextElementSibling;
     body.classList.toggle('open');
+  },
+
+  // Expand/collapse an affliction card by name (Hexbinder General tab).
+  // Default state is OPEN — _closedAfflictions tracks which ones the user collapsed.
+  toggleAffliction(name) {
+    if (!this._closedAfflictions) this._closedAfflictions = new Set();
+    if (this._closedAfflictions.has(name)) this._closedAfflictions.delete(name);
+    else this._closedAfflictions.add(name);
+    this.render();
   },
 
   toggleEditMode() {
